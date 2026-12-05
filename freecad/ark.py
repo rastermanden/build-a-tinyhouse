@@ -15,6 +15,7 @@ import FreeCAD as App
 
 import detaljer
 from detaljer import Tegning, kontur, flyt_til_nul, hjoerner, naermeste
+import skelet
 
 
 def lig_ned(pts):
@@ -221,8 +222,8 @@ def gavlregler(doc):
     t.maal_lodret(0, lknae[1], -H * .05, hjaelp_fra=0)
     t.note(H * .30, -B * 3.0, "Alle gavlregler har samme udskaering",
            lknae[0] * .5, lknae[1] * .5)
-    t.note(H * .30, -B * 4.6, "Toppen er vandret set herfra - taget falder "
-           "i husets laengderetning", H, B * .5)
+    t.note(H * .30, -B * 4.6, "Toppen er vandret set herfra \u2013 taget falder "
+           "p\u00e5 tv\u00e6rs (fra forv\u00e6g til bagv\u00e6g)", H, B * .5)
     ud["gavlregler"] = _ark(
         t, "GAVLREGLER  -  %.0f x %.0f mm  -  %d stk pr. gavl"
            % (s.regel_b, s.regel_h, len(solids)),
@@ -267,6 +268,12 @@ def alle(doc, udmappe):
     tegn.update(bundrem_underside(doc))
     tegn.update(bundrem_tvaersnit(doc))
     tegn.update(bundrem_hjoerne(doc))
+    tegn.update(vaegramme_front(doc))
+    tegn.update(hjoernestolpe_samling(doc))
+    tegn.update(spaer_fra_gavl(doc))
+    tegn.update(spaer_fra_side(doc))
+    tegn.update(gulv_ovenfra(doc))
+    tegn.update(gulv_tvaersnit(doc))
     tegn.update(gavl_top(doc))
     tegn.update(kasse(doc, "Hjoernestolpe_front_venstre",
                       "HJOERNESTOLPE, FRONT"))
@@ -285,10 +292,12 @@ def alle(doc, udmappe):
 
     # raekkefoelge: oversigt foerst, saa udsnit, saa de enkelte gavlregler
     orden = ["spaer", "spaer_saede_front", "spaer_saede_bag",
+             "spaer_fra_gavl", "spaer_fra_side", "vaegramme_front",
+             "hjoernestolpe_samling",
              "regel_front", "regel_bag", "hjoernestolpe_front_venstre",
              "hjoernestolpe_bag_venstre", "gavlregler", "gavl_top",
              "bundrem_ovenfra", "bundrem_underside", "bundrem_tvaersnit",
-             "bundrem_hjoerne"]
+             "bundrem_hjoerne", "gulv_ovenfra", "gulv_tvaersnit"]
     orden += sorted(n for n in tegn if n.startswith("gavlregel_"))
     orden += sorted(n for n in tegn if n not in orden)
 
@@ -343,9 +352,10 @@ def _konturer_objekter(objekter, normal, offset, akser):
     """Konturer for alle solids i en liste af FreeCAD-objekter."""
     ud = []
     for o in objekter:
+        navn = skelet.logisk_navn(o)
         for solid in (o.Shape.Solids or [o.Shape]):
             try:
-                ud.append((o.Name, kontur(solid, normal, offset, akser)))
+                ud.append((navn, kontur(solid, normal, offset, akser)))
             except (ValueError, Exception):
                 pass
     return ud
@@ -529,11 +539,257 @@ def gavl_top(doc):
         t.polygon(pts)
     t.maal_vandret(0, rb, top + rh * .55, hjaelp_fra=top)
     t.maal_vandret(0, rh, top - rh * 2.2, hjaelp_fra=top - rh * 1.9)
-    t.note(rh * 1.9, top - rh * .55, "Hjoernespaer", rb / 2, top - rb)
-    t.note(rh * 1.9, top - rh * 1.35, "Gavlregel, skaaret i tagets plan",
+    t.note(rh * 1.6, top - rh * .55, "Hj\u00f8rnesp\u00e6r", rb / 2, top - rb)
+    t.note(rh * 1.6, top - rh * 1.35, "Gavlregel, sk\u00e5ret i tagets plan",
            rh * .75, top - rh * 1.5)
-    t.udsnit(-rh * 1.1, top - vis * .72, vis, vis)
+    t.udsnit(-rh * 0.9, top - vis * .72, vis * 1.45, vis)
     return {"gavl_top": _ark(
         t, "DETALJE: gavltop",
-        "Hjoernespaer %.0f x %.0f mm oven paa gavlreglerne"
+        "Hj\u00f8rnesp\u00e6r %.0f x %.0f mm oven p\u00e5 gavlreglerne"
         % (s.regel_b, s.spaer_h))}
+
+
+def vaegramme_front(doc):
+    """Forvaeggens ramme set fladt (som liggende paa gulvet under samling)."""
+    s = doc.Spreadsheet
+    L = float(s.laengde)
+    rb, rh = float(s.regel_b), float(s.regel_h)
+    modul = float(s.modul)
+    rz = float(s.regel_z)
+    oplaeg_f = float(s.oplaeg_front)
+
+    emner = _gruppe_objekter(doc, ["Trin2_vaegregler", "Trin3_topskinner"])
+    stk = _konturer_objekter(emner, (0, 1, 0), rh / 2, ("x", "z"))
+
+    regel_xs = sorted({round(min(p[0] for p in pts), 1)
+                       for n, pts in stk
+                       if "Regel_front" in n and "hjoerne" not in n.lower()
+                       and "ende" not in n.lower()})
+
+    t = Tegning(enhed=L / 42.0)
+    for _, pts in stk:
+        t.polygon(pts)
+
+    t.maal_vandret(0, L, rz - L * 0.08, hjaelp_fra=rz)
+    t.maal_lodret(rz, oplaeg_f, -L * 0.07, hjaelp_fra=0)
+    if len(regel_xs) >= 2:
+        t.maal_vandret(regel_xs[0], regel_xs[1], oplaeg_f + L * 0.07,
+                       txt="c/c %.0f" % modul, hjaelp_fra=oplaeg_f)
+
+    t.note(L * 0.42, oplaeg_f + L * 0.09,
+           "Topskinne %.0f x %.0f mm" % (rb, rh),
+           L * 0.36, oplaeg_f - rb * 0.5)
+    t.note(modul + rb * 0.5 + L * 0.08, rz - L * 0.14,
+           "Ingen bundskinne \u2013 regler st\u00e5r p\u00e5 bundrem",
+           modul + rb * 0.5, rz + 40)
+
+    return {"vaegramme_front": _ark(
+        t, "V\u00c6GRAMME, FORV\u00c6G (liggende)  -  %.0f x %.0f mm"
+        % (L, oplaeg_f - rz),
+        "Regler %.0f x %.0f mm (c/c %.0f mm), hj\u00f8rnestolper og topskinne"
+        % (rb, rh, modul))}
+
+
+def hjoernestolpe_samling(doc):
+    """Vandret snit gennem forvaeggens hjoerne: hjoernestolpe og naboregel."""
+    s = doc.Spreadsheet
+    rb, rh = float(s.regel_b), float(s.regel_h)
+    z_snit = float(s.bundrem_h) + 500.0
+    vis = rh * 2.4
+
+    stk = _konturer(doc, ["Hjoernestolpe_front_venstre", "Regel_front_hjoerne"],
+                    (0, 0, 1), z_snit, ("x", "y"))
+
+    t = Tegning(enhed=vis / 22.0)
+    for _, pts in stk:
+        t.polygon(pts)
+
+    t.maal_vandret(0, rb, rh + rb * 0.85, hjaelp_fra=rh)
+    t.maal_vandret(0, 2 * rb, -rb * 1.1, hjaelp_fra=0)
+    t.maal_lodret(0, rh, -rb * 1.1, hjaelp_fra=0)
+
+    t.note(2 * rb + rb * 0.9, rh * 0.85,
+           "Hj\u00f8rnestolpe (%.0f x %.0f mm, uden udsk\u00e6ring)" % (rb, rh),
+           rb * 0.5, rh * 0.72)
+    t.note(2 * rb + rb * 0.9, rh * 0.35,
+           "Forv\u00e6gsregel (%.0f x %.0f mm, med udsk\u00e6ring)" % (rb, rh),
+           rb * 1.5, rh * 0.35)
+
+    return {"hjoernestolpe_samling": _ark(
+        t, "HJ\u00d8RNESAMLING: hj\u00f8rnestolpe og v\u00e6gregel",
+        "To %.0f x %.0f mm stolper samlet til %.0f x %.0f mm hj\u00f8rne med "
+        "fastg\u00f8relse i begge retninger" % (rb, rh, 2 * rb, rh))}
+
+
+def spaer_fra_gavl(doc):
+    """Tvaersnit set fra gavlen: forvaeg, bagvaeg og skraat spaer."""
+    s = doc.Spreadsheet
+    B = float(s.bredde)
+    rb, rh = float(s.regel_b), float(s.regel_h)
+    sh = float(s.spaer_h)
+    x_snit = float(s.modul) + rb / 2
+
+    emner = _gruppe_objekter(doc, [
+        "Trin1_bundrem", "Trin2_vaegregler", "Trin3_topskinner", "Trin5_spaer",
+    ])
+    stk = _konturer_objekter(emner, (1, 0, 0), x_snit, ("y", "z"))
+
+    z_min = min(p[1] for _, pts in stk for p in pts)
+    z_max = max(p[1] for _, pts in stk for p in pts)
+    vf = float(s.vaeg_front)
+    vb = float(s.vaeg_bag)
+
+    t = Tegning(enhed=B / 28.0)
+    for _, pts in stk:
+        t.polygon(pts)
+
+    t.maal_vandret(0, B, z_min - B * 0.12, hjaelp_fra=z_min)
+    t.maal_lodret(float(s.regel_z), vf, -B * 0.12, hjaelp_fra=0)
+    t.maal_lodret(float(s.regel_z), vb, B * 1.12, hjaelp_fra=B)
+
+    t.note(B * 0.30, z_max + B * 0.08,
+           "Sp\u00e6r %.0f x %.0f mm \u2013 fald %.2f\u00b0 (%.1f %%) fra forv\u00e6g til bagv\u00e6g"
+           % (rb, sh, float(s.spaer_vinkel), float(s.haeldning_pct)),
+           B * 0.25, float(s.oplaeg_front) - (B * 0.25) * float(s.fald) / B + sh * 0.5)
+    t.note(B * 0.16, vf * 0.55, "Forv\u00e6g (h\u00f8j side)", rh, vf * 0.55)
+    t.note(B * 0.72, vb * 0.45, "Bagv\u00e6g (lav side)", B - rh, vb * 0.45)
+
+    return {"spaer_fra_gavl": _ark(
+        t, "SP\u00c6R SET FRA GAVLEN  -  bredde %.0f mm" % B,
+        "Ensidigt tagfald fra forv\u00e6g (%.0f mm) til bagv\u00e6g (%.0f mm)  -  "
+        "fald %.0f mm over %.0f mm" % (vf, vb, float(s.fald), B))}
+
+
+def spaer_fra_side(doc):
+    """Facadesnit set fra forvaeggen: bundrem, regler, topskinne og alle spaer."""
+    s = doc.Spreadsheet
+    L = float(s.laengde)
+    rb, rh, sh = float(s.regel_b), float(s.regel_h), float(s.spaer_h)
+    modul = float(s.modul)
+    y_snit = rh / 2
+
+    emner = _gruppe_objekter(doc, [
+        "Trin1_bundrem", "Trin2_vaegregler", "Trin3_topskinner", "Trin5_spaer",
+    ])
+    stk = _konturer_objekter(emner, (0, 1, 0), y_snit, ("x", "z"))
+
+    spaer_xs = sorted({round(min(p[0] for p in pts), 1)
+                       for n, pts in stk if "Spaer" in n})
+    z_min = min(p[1] for _, pts in stk for p in pts)
+    z_max = max(p[1] for _, pts in stk for p in pts)
+
+    t = Tegning(enhed=L / 42.0)
+    for _, pts in stk:
+        t.polygon(pts)
+
+    t.maal_vandret(0, L, z_min - L * 0.08, hjaelp_fra=z_min)
+    t.maal_lodret(0, z_max, -L * 0.07, hjaelp_fra=0)
+    if len(spaer_xs) >= 3:
+        t.maal_vandret(spaer_xs[1], spaer_xs[2], z_max + L * 0.07,
+                       txt="c/c %.0f" % modul, hjaelp_fra=z_max)
+
+    mid_spaer = spaer_xs[len(spaer_xs) // 2] + rb * 0.5
+    t.note(mid_spaer + L * 0.04, z_max + L * 0.09,
+           "Sp\u00e6r %.0f x %.0f mm p\u00e5 topskinne (%d stk)"
+           % (rb, sh, len(spaer_xs)),
+           mid_spaer, z_max - sh * 0.3)
+
+    return {"spaer_fra_side": _ark(
+        t, "SP\u00c6R OG V\u00c6G SET FRA SIDEN (forv\u00e6g)  -  %.0f mm" % L,
+        "%d sp\u00e6r (c/c %.0f mm) over topskinne, v\u00e6gregler og bundrem"
+        % (len(spaer_xs), modul))}
+
+
+def gulv_ovenfra(doc):
+    """Overblik oppefra over det modellerede gulv og stroeerne under det."""
+    s = doc.Spreadsheet
+    L, B = float(s.laengde), float(s.bredde)
+    bh, gt, gb = float(s.bundrem_h), float(s.gulv_t), float(s.gulv_b)
+    luft, modul = float(s.gulv_luft), float(s.modul)
+    gulv_rest = float(s.gulv_rest)
+
+    ramme = _gruppe_objekter(doc, ["Trin1_bundrem"])
+    stroeer = _gruppe_objekter(doc, ["Trin1_stroe"])
+    gulv = _gruppe_objekter(doc, ["Trin6_gulv"])
+
+    ramme_stk = _konturer_objekter(ramme, (0, 0, 1), bh / 2, ("x", "y"))
+    stroe_stk = _konturer_objekter(stroeer, (0, 0, 1), bh / 2, ("x", "y"))
+    gulv_stk = _konturer_objekter(gulv, (0, 0, 1), bh + gt / 2, ("x", "y"))
+
+    stroe_xs = sorted({(min(p[0] for p in pts) + max(p[0] for p in pts)) / 2
+                       for _, pts in stroe_stk})
+    gx0 = min(p[0] for _, pts in gulv_stk for p in pts)
+    gx1 = max(p[0] for _, pts in gulv_stk for p in pts)
+    gy0 = min(p[1] for _, pts in gulv_stk for p in pts)
+    gy1 = max(p[1] for _, pts in gulv_stk for p in pts)
+
+    t = Tegning(enhed=L / 42.0)
+    for _, pts in ramme_stk:
+        t.polygon(pts)
+    for _, pts in gulv_stk:
+        t.polygon(pts)
+    for sx in stroe_xs:
+        t.linje(sx, gy0 - B * 0.02, sx, gy1 + B * 0.02, "midte")
+
+    t.maal_vandret(gx0, gx1, -B * 0.14, hjaelp_fra=0)
+    t.maal_lodret(gy0, gy1, -L * 0.08, hjaelp_fra=0)
+    if len(stroe_xs) >= 2:
+        t.maal_vandret(stroe_xs[0], stroe_xs[1], B * 1.11,
+                       txt="c/c %.0f" % modul, hjaelp_fra=B)
+
+    mid_stroe = stroe_xs[len(stroe_xs) // 2]
+    t.note(mid_stroe + L * 0.04, B * 1.12,
+           "Stiplede linjer: str\u00f8er under gulvet (c/c %.0f mm)" % modul,
+           mid_stroe, B * 0.90)
+    t.note(L * 0.62, -B * 0.25,
+           "%.0f mm udvidelsesluft mod v\u00e6gge" % luft,
+           gx1, gy0)
+
+    return {"gulv_ovenfra": _ark(
+        t, "GULV OPPEFRA: %.0f x %.0f mm gulvbr\u00e6dder over str\u00f8er"
+        % (gt, gb),
+        "Gulvflade %.0f x %.0f mm  -  %d hele br\u00e6dder + sidste r\u00e6kke "
+        "%.0f mm  -  %.0f mm luft til v\u00e6gge"
+        % (gx1 - gx0, gy1 - gy0, int(s.antal_gulv), gulv_rest, luft))}
+
+
+def gulv_tvaersnit(doc):
+    """Lodret tvaersnit ved forvaeggen: gulvbraedder oven paa stroe."""
+    s = doc.Spreadsheet
+    rb, bb_, rh = float(s.regel_b), float(s.bundrem_b), float(s.regel_h)
+    bh, bt = float(s.bundrem_h), float(s.braet_t)
+    gt, gb, luft = float(s.gulv_t), float(s.gulv_b), float(s.gulv_luft)
+    x_snit = float(s.modul) + rb + rb / 2
+    vis_y = rh + luft + gb * 2.6
+
+    emner = _gruppe_objekter(doc, [
+        "Trin1_bundrem", "Trin1_stroe", "Trin1_gulvbraedder", "Trin6_gulv",
+    ])
+    stk = _konturer_objekter(emner, (1, 0, 0), x_snit, ("y", "z"))
+
+    t = Tegning(enhed=vis_y / 28.0)
+    for _, pts in stk:
+        klippet = _klip_boks(pts, 0, vis_y, -bt, bh + gt)
+        if klippet:
+            t.polygon(klippet)
+
+    gy0 = rh + luft
+    t.maal_vandret(gy0, gy0 + gb, bh + gt + t.e * 2.2, hjaelp_fra=bh + gt)
+    t.maal_lodret(0, bh, -t.e * 2.4, hjaelp_fra=0)
+    t.maal_lodret(bh, bh + gt, -t.e * 2.4, hjaelp_fra=0)
+
+    t.note(gy0 + gb * 1.35, bh + gt + t.e * 2.3,
+           "Gulvbr\u00e6t %.0f x %.0f mm (massivt)" % (gt, gb),
+           gy0 + gb * 1.25, bh + gt * 0.6)
+    t.note(bb_ * 2.1, -bt - t.e * 2.4,
+           "Str\u00f8 %.0f x %.0f mm med %.0f mm undersidebr\u00e6t"
+           % (rb, bh, bt),
+           bb_ * 1.8, bh * 0.45)
+    t.note(rh + luft * 0.5 + t.e * 2.5, bh + gt + t.e * 4.4,
+           "%.0f mm luft mod v\u00e6gregel" % luft,
+           rh + luft * 0.5, bh + gt * 0.5)
+
+    return {"gulv_tvaersnit": _ark(
+        t, "GULV TV\u00c6RSNIT: gulvbr\u00e6dder p\u00e5 str\u00f8",
+        "%.0f x %.0f mm gulvbr\u00e6dder direkte p\u00e5 %.0f x %.0f mm str\u00f8  -  "
+        "%.0f mm luft til v\u00e6g" % (gt, gb, rb, bh, luft))}

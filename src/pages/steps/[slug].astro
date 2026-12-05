@@ -80,18 +80,8 @@ interface TegningFigur {
 }
 
 const tegningRod = href('tegninger/6000x3350');
-const trinFigur = (fil: string, titel: string): TegningFigur => ({
-  sti: `${tegningRod}/trin/${fil}.svg`,
-  alt: `Kumulativ tegning: ${titel}`,
-  tekst: 'Skitse af de modellerede dele til dette byggetrin, genereret fra FreeCAD-modellen.',
-});
-const detaljeFigur = (navn: string): TegningFigur => ({
-  sti: `${tegningRod}/detaljer/${navn}.svg`,
-  alt: `Målsat snittegning: ${navn.replace(/_/g, ' ')}`,
-  tekst: `Målsat detalje fra FreeCAD: ${navn.replace(/_/g, ' ')}. Kontrollér målene før brug.`,
-});
 
-const tegningForTrin: Record<string, { noter: string; hoved: TegningFigur; figurer: TegningFigur[] }> = {
+const tegningForTrin: Record<string, { noter: string; hoved?: TegningFigur; figurer: TegningFigur[] }> = {
   bundrem: {
     noter: 'Modellens første byggetrin: bundrem, strøer og gulvbrædder på undersiden – opdelt i overblik oppefra, underside, snit og 3D-skitse.',
     hoved: {
@@ -123,19 +113,88 @@ const tegningForTrin: Record<string, { noter: string; hoved: TegningFigur; figur
     ],
   },
   'spaer-og-regler': {
-    noter: 'Viser vægreglerne; senere trin i modellen føjer topskinner, gavlregler, spær og gulv til.',
-    hoved: trinFigur('trin2_vaegregler', entry.data.titel),
-    figurer: ['regel_front', 'regel_bag'].map(detaljeFigur),
-  },
-  loft: {
-    noter: 'Viser modellens rå træskelelet frem til spærene. Loftregler, isolering og loftbeklædning er ikke med i modellen.',
-    hoved: trinFigur('trin5_spaer', entry.data.titel),
-    figurer: ['gavlregler', 'gavl_top', 'spaer', 'spaer_saede_front', 'spaer_saede_bag'].map(detaljeFigur),
+    noter: 'Modellens rå træskelet frem til og med spærene – vist i bredformat fra flere vinkler sammen med målsatte snit af vægramme, hjørne, regler, gavlregler og spær.',
+    hoved: {
+      sti: `${tegningRod}/trin/trin5_spaer.svg`,
+      alt: '3D-skitse i bredformat af bundrem, vægregler, topskinner, gavlregler og spær set skråt oppefra',
+      tekst: 'Overblik skråt oppefra: hele træskelettet frem til spærene (bundrem, vægregler, topskinner, gavlregler og 11 spær).',
+    },
+    figurer: [
+      {
+        sti: `${tegningRod}/detaljer/spaer_fra_gavl.svg`,
+        alt: 'Tværsnit set fra gavlen med forvæg, bagvæg og tagspær med fald på tværs',
+        tekst: 'Set fra gavlen: ensidigt tagfald (5,12° / 9,0 %) på tværs af huset fra høj forvæg til lav bagvæg.',
+      },
+      {
+        sti: `${tegningRod}/detaljer/spaer_fra_side.svg`,
+        alt: 'Facadesnit set fra forvæggen med bundrem, vægregler, topskinne og alle spær',
+        tekst: 'Set fra siden (forvæg): 11 spær (c/c 600 mm) hvilende på topskinne over vægregler og bundrem.',
+      },
+      {
+        sti: `${tegningRod}/detaljer/vaegramme_front.svg`,
+        alt: 'Forvæggens vægramme vist liggende med regler pr. 600 mm, hjørnestolper og topskinne',
+        tekst: 'Vægramme liggende (forvæg): regler c/c 600 mm, hjørnestolper og topskinne; ingen bundskinne.',
+      },
+      {
+        sti: `${tegningRod}/detaljer/hjoernestolpe_samling.svg`,
+        alt: 'Vandret snit gennem hjørnestolpe og forvægsregel ved husets hjørne',
+        tekst: 'Hjørnestolpe: to 45 × 145 mm stolper danner et 90 × 145 mm hjørne med fastgørelse på både gavl og facade.',
+      },
+      {
+        sti: `${tegningRod}/detaljer/regel_front.svg`,
+        alt: 'Målsat vægregel til forvæg med bundudskæring til bundremmen',
+        tekst: 'Forvægsregel (45 × 145 mm): bundudskæring hviler direkte over den dobbelte bundrem.',
+      },
+      {
+        sti: `${tegningRod}/detaljer/regel_bag.svg`,
+        alt: 'Målsat vægregel til bagvæg med spejlvendt bundudskæring',
+        tekst: 'Bagvægsregel (45 × 145 mm): lavere end forvæggen og med spejlvendt bundudskæring.',
+      },
+      {
+        sti: `${tegningRod}/detaljer/gavlregler.svg`,
+        alt: 'Samleark for gavlregler med ens bundudskæring og note om tagfald på tværs',
+        tekst: 'Gavlregler (45 × 145 mm): ens bundudskæring og skrå top efter tagfaldet på tværs fra forvæg til bagvæg.',
+      },
+      {
+        sti: `${tegningRod}/detaljer/gavl_top.svg`,
+        alt: 'Lodret snit gennem gavltop med hjørnespær oven på skråtskåret gavlregel',
+        tekst: 'Gavltop: gavlreglerne går helt op under hjørnespæret uden topskinne.',
+      },
+      {
+        sti: `${tegningRod}/detaljer/spaer.svg`,
+        alt: 'Målsat tagspær i fuld længde med markering af sædeudskæringer for og bag',
+        tekst: 'Tagspær (45 × 195 mm): fuld længde langs taget med vandrette sæder over for- og bagvæg.',
+      },
+      {
+        sti: `${tegningRod}/detaljer/spaer_saede_front.svg`,
+        alt: 'Udsnit af spærets forreste sædeudskæring',
+        tekst: 'Spærsæde, forvæg: vandret anlægsflade over forvæggens topskinne.',
+      },
+      {
+        sti: `${tegningRod}/detaljer/spaer_saede_bag.svg`,
+        alt: 'Udsnit af spærets bagerste sædeudskæring',
+        tekst: 'Spærsæde, bagvæg: vandret anlægsflade over bagvæggens topskinne.',
+      },
+    ],
   },
   gulv: {
-    noter: 'Hele skelettet frem til og med gulv. Trinvisningen er kumulativ.',
-    hoved: trinFigur('trin6_gulv', entry.data.titel),
-    figurer: ['bundrem_hjoerne'].map(detaljeFigur),
+    noter: 'Modellens massive gulvbrædder (32 × 180 mm) lagt på tværs af strøerne (45 × 195 mm, c/c 600 mm) med 2 mm udvidelsesluft mod væggene.',
+    hoved: {
+      sti: `${tegningRod}/detaljer/gulv_ovenfra.svg`,
+      alt: 'Overblik oppefra over 32 × 180 mm gulvbrædder over strøer c/c 600 mm med 2 mm luft til vægge',
+      tekst: 'Overblik oppefra: gulvbrædder (32 × 180 mm) langs huset hen over de stiplede strøer (c/c 600 mm) med 2 mm udvidelsesluft.',
+    },
+    figurer: [
+      {
+        sti: `${tegningRod}/detaljer/gulv_tvaersnit.svg`,
+        alt: 'Lodret tværsnit ved forvæggen med 32 × 180 mm gulvbrædder oven på 45 × 195 mm strø og 23 mm undersidebrædder',
+        tekst: 'Tværsnit: 32 × 180 mm gulvbrædder direkte oven på 45 × 195 mm strø, 2 mm luft mod vægregel og 23 mm undersidebrædder under strøen.',
+      },
+    ],
+  },
+  loft: {
+    noter: 'Loftets lag (loftregler, isolering, dampbremse og loftbeklædning) er ikke med i 3D-modellen endnu; spær og konstruktionstegninger findes på trinnet Spær og regler.',
+    figurer: [],
   },
 };
 const tegninger = tegningForTrin[entry.id];
@@ -287,20 +346,27 @@ if (erYderbeklaedning) {
     {
       tegninger && (
         <section class="mt-12" aria-labelledby="tegninger-overskrift">
-          <h2 id="tegninger-overskrift" class="mb-2 text-2xl font-bold text-ler-900">📐 Konstruktionstegninger</h2>
-          <p class="mb-5 text-ler-700">{tegninger.noter} Mål og snit er vejledende; kontrollér dem mod dit byg før savning.</p>
-          <figure class="overflow-hidden rounded-2xl border border-ler-200 bg-white p-3 shadow-sm">
-            <img src={tegninger.hoved.sti} alt={tegninger.hoved.alt} class="h-auto w-full" loading="lazy" />
-            <figcaption class="mt-2 text-sm text-ler-600">{tegninger.hoved.tekst}</figcaption>
-          </figure>
-          <div class="mt-6 grid gap-5 sm:grid-cols-2">
-            {tegninger.figurer.map((figur) => (
-              <figure class="overflow-hidden rounded-2xl border border-ler-200 bg-white p-3 shadow-sm">
-                <img src={figur.sti} alt={figur.alt} class="h-auto w-full" loading="lazy" />
-                <figcaption class="mt-2 text-sm text-ler-600">{figur.tekst}</figcaption>
-              </figure>
-            ))}
-          </div>
+          <h2 id="tegninger-overskrift" class="mb-2 scroll-mt-20 text-2xl font-bold text-ler-900">📐 Konstruktionstegninger</h2>
+          <p class="mb-5 text-ler-700">
+            {tegninger.noter}
+            {(tegninger.hoved || tegninger.figurer.length > 0) && ' Mål og snit er vejledende; kontrollér dem mod dit byg før savning.'}
+          </p>
+          {tegninger.hoved && (
+            <figure class="overflow-hidden rounded-2xl border border-ler-200 bg-white p-3 shadow-sm">
+              <img src={tegninger.hoved.sti} alt={tegninger.hoved.alt} class="h-auto w-full" loading="lazy" />
+              <figcaption class="mt-2 text-sm text-ler-600">{tegninger.hoved.tekst}</figcaption>
+            </figure>
+          )}
+          {tegninger.figurer.length > 0 && (
+            <div class="mt-6 grid gap-5 sm:grid-cols-2">
+              {tegninger.figurer.map((figur) => (
+                <figure class="overflow-hidden rounded-2xl border border-ler-200 bg-white p-3 shadow-sm">
+                  <img src={figur.sti} alt={figur.alt} class="h-auto w-full" loading="lazy" />
+                  <figcaption class="mt-2 text-sm text-ler-600">{figur.tekst}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
         </section>
       )
     }
