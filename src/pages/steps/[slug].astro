@@ -73,32 +73,72 @@ const naboNaeste = naeste
 
 // Kun trin som FreeCAD-skelettet faktisk modellerer. Tegningerne kopieres
 // fra FreeCADs genererede output til public/tegninger/ efter regenerering.
-const tegningForTrin: Record<string, { trin: string; noter: string; detaljer: string[] }> = {
+interface TegningFigur {
+  sti: string;
+  alt: string;
+  tekst: string;
+}
+
+const tegningRod = href('tegninger/6000x3350');
+const trinFigur = (fil: string, titel: string): TegningFigur => ({
+  sti: `${tegningRod}/trin/${fil}.svg`,
+  alt: `Kumulativ tegning: ${titel}`,
+  tekst: 'Skitse af de modellerede dele til dette byggetrin, genereret fra FreeCAD-modellen.',
+});
+const detaljeFigur = (navn: string): TegningFigur => ({
+  sti: `${tegningRod}/detaljer/${navn}.svg`,
+  alt: `Målsat snittegning: ${navn.replace(/_/g, ' ')}`,
+  tekst: `Målsat detalje fra FreeCAD: ${navn.replace(/_/g, ' ')}. Kontrollér målene før brug.`,
+});
+
+const tegningForTrin: Record<string, { noter: string; hoved: TegningFigur; figurer: TegningFigur[] }> = {
   bundrem: {
-    trin: 'trin1_bundrem',
-    noter: 'Modellens første byggetrin: bundrem og strøer.',
-    detaljer: ['bundrem_hjoerne'],
+    noter: 'Modellens første byggetrin: bundrem, strøer og gulvbrædder på undersiden – opdelt i overblik oppefra, underside, snit og 3D-skitse.',
+    hoved: {
+      sti: `${tegningRod}/detaljer/bundrem_ovenfra.svg`,
+      alt: 'Overblik oppefra over bundrem og strøer (6000 × 3350 mm med 600 mm modul)',
+      tekst: 'Overblik oppefra: ydermål 6000 × 3350 mm, dobbelt front- og bagrem (2 × 45 mm), gavlremme (45 mm) og 9 strøer (3170 mm, c/c 600 mm).',
+    },
+    figurer: [
+      {
+        sti: `${tegningRod}/detaljer/bundrem_underside.svg`,
+        alt: 'Overblik over gulvbrædder på undersiden af bundremmen med forskudte stød over strøer',
+        tekst: 'Underside med gulvbrædder (23 × 121 mm): brædderne løber langs huset med forskudte stød over to nabostrøer.',
+      },
+      {
+        sti: `${tegningRod}/detaljer/bundrem_hjoerne.svg`,
+        alt: 'Målsat hjørnesamling i bundremmen set oppefra',
+        tekst: 'Hjørnesamling (set oppefra): gavlremmen (45 mm) ligger inde mellem den dobbelte front- og bagrem (2 × 45 mm limet).',
+      },
+      {
+        sti: `${tegningRod}/detaljer/bundrem_tvaersnit.svg`,
+        alt: 'Lodret tværsnit ved frontrem, strø og gulvbrædder på undersiden',
+        tekst: 'Tværsnit ved frontrem: 2 × 45 × 195 mm limet frontrem, strø i samme højde og 23 mm gulvbrædder skruet på undersiden.',
+      },
+      {
+        sti: `${tegningRod}/trin/trin1_bundrem.svg`,
+        alt: '3D-skitse af bundrem, strøer og gulvbrædder set skråt oppefra',
+        tekst: '3D-skitse af den samlede bundrem og strøer set skråt oppefra, genereret fra FreeCAD-modellen.',
+      },
+    ],
   },
   'spaer-og-regler': {
-    trin: 'trin2_vaegregler',
     noter: 'Viser vægreglerne; senere trin i modellen føjer topskinner, gavlregler, spær og gulv til.',
-    detaljer: ['regel_front', 'regel_bag'],
+    hoved: trinFigur('trin2_vaegregler', entry.data.titel),
+    figurer: ['regel_front', 'regel_bag'].map(detaljeFigur),
   },
   loft: {
-    trin: 'trin5_spaer',
     noter: 'Viser modellens rå træskelelet frem til spærene. Loftregler, isolering og loftbeklædning er ikke med i modellen.',
-    detaljer: ['gavlregler', 'gavl_top', 'spaer', 'spaer_saede_front', 'spaer_saede_bag'],
+    hoved: trinFigur('trin5_spaer', entry.data.titel),
+    figurer: ['gavlregler', 'gavl_top', 'spaer', 'spaer_saede_front', 'spaer_saede_bag'].map(detaljeFigur),
   },
   gulv: {
-    trin: 'trin6_gulv',
     noter: 'Hele skelettet frem til og med gulv. Trinvisningen er kumulativ.',
-    detaljer: ['bundrem_hjoerne'],
+    hoved: trinFigur('trin6_gulv', entry.data.titel),
+    figurer: ['bundrem_hjoerne'].map(detaljeFigur),
   },
 };
 const tegninger = tegningForTrin[entry.id];
-const tegningRod = href('tegninger/6000x3350');
-const trinSvg = tegninger ? `${tegningRod}/trin/${tegninger.trin}.svg` : '';
-const detaljeSvg = (navn: string) => `${tegningRod}/detaljer/${navn}.svg`;
 
 // Bestillings-mail til savværk – kun på yderbeklædning. Yderbeklædning
 // (typisk Douglasgran) kan bestilles direkte hos savværket og skære et
@@ -250,14 +290,14 @@ if (erYderbeklaedning) {
           <h2 id="tegninger-overskrift" class="mb-2 text-2xl font-bold text-ler-900">📐 Konstruktionstegninger</h2>
           <p class="mb-5 text-ler-700">{tegninger.noter} Mål og snit er vejledende; kontrollér dem mod dit byg før savning.</p>
           <figure class="overflow-hidden rounded-2xl border border-ler-200 bg-white p-3 shadow-sm">
-            <img src={trinSvg} alt={`Kumulativ tegning: ${entry.data.titel}`} class="h-auto w-full" loading="lazy" />
-            <figcaption class="mt-2 text-sm text-ler-600">Skitse af de modellerede dele til dette byggetrin, genereret fra FreeCAD-modellen.</figcaption>
+            <img src={tegninger.hoved.sti} alt={tegninger.hoved.alt} class="h-auto w-full" loading="lazy" />
+            <figcaption class="mt-2 text-sm text-ler-600">{tegninger.hoved.tekst}</figcaption>
           </figure>
           <div class="mt-6 grid gap-5 sm:grid-cols-2">
-            {tegninger.detaljer.map((detalje) => (
+            {tegninger.figurer.map((figur) => (
               <figure class="overflow-hidden rounded-2xl border border-ler-200 bg-white p-3 shadow-sm">
-                <img src={detaljeSvg(detalje)} alt={`Målsat snittegning: ${detalje.replace(/_/g, ' ')}`} class="h-auto w-full" loading="lazy" />
-                <figcaption class="mt-2 text-sm text-ler-600">Målsat detalje fra FreeCAD: {detalje.replace(/_/g, ' ')}. Kontrollér målene før brug.</figcaption>
+                <img src={figur.sti} alt={figur.alt} class="h-auto w-full" loading="lazy" />
+                <figcaption class="mt-2 text-sm text-ler-600">{figur.tekst}</figcaption>
               </figure>
             ))}
           </div>

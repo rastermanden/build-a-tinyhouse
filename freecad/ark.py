@@ -263,6 +263,9 @@ def alle(doc, udmappe):
     tegn.update(spaer(doc))
     tegn.update(regel_lang(doc))
     tegn.update(regel_lang(doc, "Regel_bag", "REGEL, BAGVAEG"))
+    tegn.update(bundrem_ovenfra(doc))
+    tegn.update(bundrem_underside(doc))
+    tegn.update(bundrem_tvaersnit(doc))
     tegn.update(bundrem_hjoerne(doc))
     tegn.update(gavl_top(doc))
     tegn.update(kasse(doc, "Hjoernestolpe_front_venstre",
@@ -284,6 +287,7 @@ def alle(doc, udmappe):
     orden = ["spaer", "spaer_saede_front", "spaer_saede_bag",
              "regel_front", "regel_bag", "hjoernestolpe_front_venstre",
              "hjoernestolpe_bag_venstre", "gavlregler", "gavl_top",
+             "bundrem_ovenfra", "bundrem_underside", "bundrem_tvaersnit",
              "bundrem_hjoerne"]
     orden += sorted(n for n in tegn if n.startswith("gavlregel_"))
     orden += sorted(n for n in tegn if n not in orden)
@@ -322,31 +326,188 @@ def _konturer(doc, navne, normal, offset, akser):
     return ud
 
 
+def _gruppe_objekter(doc, navne):
+    """Alle direkte objektmedlemmer i de navngivne FreeCAD-grupper."""
+    ud = []
+    for gn in navne:
+        g = doc.getObject(gn)
+        if g is None:
+            continue
+        for o in g.Group:
+            if not o.isDerivedFrom("App::DocumentObjectGroup"):
+                ud.append(o)
+    return ud
+
+
+def _konturer_objekter(objekter, normal, offset, akser):
+    """Konturer for alle solids i en liste af FreeCAD-objekter."""
+    ud = []
+    for o in objekter:
+        for solid in (o.Shape.Solids or [o.Shape]):
+            try:
+                ud.append((o.Name, kontur(solid, normal, offset, akser)))
+            except (ValueError, Exception):
+                pass
+    return ud
+
+
+def _klip_boks(pts, x0, x1, z0, z1):
+    """Klipper en akseparallel rektangelkontur til vinduet [x0,x1] x [z0,z1]."""
+    px0 = max(x0, min(p[0] for p in pts))
+    px1 = min(x1, max(p[0] for p in pts))
+    pz0 = max(z0, min(p[1] for p in pts))
+    pz1 = min(z1, max(p[1] for p in pts))
+    if px1 - px0 < 0.5 or pz1 - pz0 < 0.5:
+        return None
+    return [(px0, pz0), (px1, pz0), (px1, pz1), (px0, pz1)]
+
+
+def bundrem_ovenfra(doc):
+    """Overblik oppefra over bundremmens ramme og stroeer."""
+    s = doc.Spreadsheet
+    L, B = float(s.laengde), float(s.bredde)
+    bb_, rb = float(s.bundrem_b), float(s.regel_b)
+    modul = float(s.modul)
+
+    ramme = _gruppe_objekter(doc, ["Trin1_bundrem"])
+    stroeer = _gruppe_objekter(doc, ["Trin1_stroe"])
+    z_snit = float(s.bundrem_h) / 2
+    stk = _konturer_objekter(ramme + stroeer, (0, 0, 1), z_snit, ("x", "y"))
+
+    stroe_xs = sorted({min(p[0] for p in pts)
+                       for n, pts in _konturer_objekter(
+                           stroeer, (0, 0, 1), z_snit, ("x", "y"))})
+    antal_stroe = len(stroe_xs)
+
+    t = Tegning(enhed=L / 42.0)
+    for _, pts in stk:
+        t.polygon(pts)
+
+    # Ydermaal og indvendig stroelaengde
+    t.maal_vandret(0, L, -B * 0.14, hjaelp_fra=0)
+    t.maal_lodret(0, B, -L * 0.08, hjaelp_fra=0)
+    t.maal_lodret(bb_, B - bb_, L * 1.07, hjaelp_fra=L)
+
+    # Modulmaal mellem de to foerste stroeer
+    if len(stroe_xs) >= 2:
+        t.maal_vandret(stroe_xs[0], stroe_xs[1], B * 1.11,
+                       txt="c/c %.0f" % modul, hjaelp_fra=B - bb_)
+
+    t.note(L * 0.52, B * 1.12,
+           "Bagrem %.0f mm (2 x %.0f limet)" % (bb_, rb),
+           L * 0.45, B - rb * 0.5)
+    t.note(L * 0.66, -B * 0.25,
+           "Frontrem %.0f mm (2 x %.0f limet)" % (bb_, rb),
+           L * 0.62, rb * 0.5)
+
+    return {"bundrem_ovenfra": _ark(
+        t, "OVERBLIK OPPEFRA: bundrem og str\u00f8er",
+        "Yderm\u00e5l %.0f x %.0f mm  -  %d str\u00f8er a %.0f mm (c/c %.0f mm), "
+        "gavlrem %.0f mm"
+        % (L, B, antal_stroe, float(s.stroe_l), modul, rb))}
+
+
+def bundrem_underside(doc):
+    """Overblik over gulvbraedderne paa undersiden af bundremmen."""
+    s = doc.Spreadsheet
+    L, B = float(s.laengde), float(s.bredde)
+    sa, sb = float(s.stoed_a), float(s.stoed_b)
+    braet_b, braet_t = float(s.braet_b), float(s.braet_t)
+    braet_rest = float(s.braet_rest)
+
+    braedder = _gruppe_objekter(doc, ["Trin1_gulvbraedder"])
+    stk = _konturer_objekter(braedder, (0, 0, 1), -braet_t / 2, ("x", "y"))
+
+    t = Tegning(enhed=L / 42.0)
+    for _, pts in stk:
+        t.polygon(pts)
+
+    # Stiplede midtlinjer over de to stroeer hvor braedderne stoedes
+    for sx in (sb, sa):
+        t.linje(sx, -B * 0.04, sx, B * 1.06, "midte")
+
+    t.maal_vandret(0, L, -B * 0.14, hjaelp_fra=0)
+    t.maal_lodret(0, B, -L * 0.08, hjaelp_fra=0)
+    t.maal_vandret(0, sb, B * 1.12, hjaelp_fra=B)
+    t.maal_vandret(sb, sa, B * 1.24, hjaelp_fra=B)
+
+    t.note(L * 0.72, B * 1.13,
+           "Forskudte st\u00f8d over to nabostr\u00f8er",
+           sa, B * 0.92)
+
+    return {"bundrem_underside": _ark(
+        t, "UNDERSIDE: gulvbr\u00e6dder  -  %.0f x %.0f mm" % (braet_t, braet_b),
+        "L\u00e6gges p\u00e5 tv\u00e6rs af str\u00f8er (langs huset)  -  "
+        "st\u00f8d ved %.0f og %.0f mm  -  sidste r\u00e6kke %.0f mm"
+        % (sb, sa, braet_rest))}
+
+
+def bundrem_tvaersnit(doc):
+    """Lodret tvaersnit ved frontremmen: dobbelt bundrem, stroe og gulvbraedder."""
+    s = doc.Spreadsheet
+    rb, bb_ = float(s.regel_b), float(s.bundrem_b)
+    bh, bt = float(s.bundrem_h), float(s.braet_t)
+    x_snit = float(s.modul) + rb + rb / 2
+    vis_y = bb_ * 4.0
+
+    emner = (_gruppe_objekter(doc, ["Trin1_bundrem", "Trin1_stroe",
+                                    "Trin1_gulvbraedder"]))
+    stk = _konturer_objekter(emner, (1, 0, 0), x_snit, ("y", "z"))
+
+    t = Tegning(enhed=vis_y / 26.0)
+    for _, pts in stk:
+        klippet = _klip_boks(pts, 0, vis_y, -bt, bh)
+        if klippet:
+            t.polygon(klippet)
+
+    t.maal_vandret(0, rb, bh + t.e * 2.0, hjaelp_fra=bh)
+    t.maal_vandret(rb, bb_, bh + t.e * 3.8, hjaelp_fra=bh)
+    t.maal_lodret(0, bh, -t.e * 2.4, hjaelp_fra=0)
+    t.linje(-t.e * 2.4, -bt, -t.e * 2.4, 0)
+    t.linje(0, -bt, -t.e * 2.8, -bt, "hjaelp")
+    t.tekst(-t.e * 3.8, -bt * 0.8, "%.0f" % bt)
+
+    t.note(bb_ * 1.9, bh + t.e * 2.2,
+           "Str\u00f8 (%.0f x %.0f mm)" % (rb, bh),
+           bb_ * 1.7, bh * 0.72)
+    t.note(bb_ * 1.9, -bt - t.e * 2.4,
+           "Gulvbr\u00e6t p\u00e5 underside (%.0f mm)" % bt,
+           bb_ * 1.4, -bt * 0.5)
+
+    return {"bundrem_tvaersnit": _ark(
+        t, "TV\u00c6RSNIT: frontrem, str\u00f8 og gulvbr\u00e6dder",
+        "Frontrem %.0f x %.0f mm (2 x %.0f limet)  -  "
+        "gulvbr\u00e6dder %.0f mm under rammen" % (bb_, bh, rb, bt))}
+
+
 def bundrem_hjoerne(doc):
     """Vandret snit gennem bundremmens hjoerne.
 
-    Viser at gavlremmen ligger uden paa enden af front- og bagremmen, saa
+    Viser at gavlremmen ligger inde mellem front- og bagremmen, saa
     front/bag er laengde lange, samt limfugen mellem de to laegter i fronten.
     """
     s = doc.Spreadsheet
     rb, bb_ = float(s.regel_b), float(s.bundrem_b)
+    vis = rb * 6.5
     stk = _konturer(doc, ["Bundrem_venstre", "Bundrem_front_ydre",
-                          "Bundrem_front_indre", "Stroe"],
+                          "Bundrem_front_indre"],
                     (0, 0, 1), float(s.bundrem_h) / 2, ("x", "y"))
-    vis = rb * 9
-    t = Tegning(enhed=vis / 30.0)
-    for navn, pts in stk:
-        t.polygon(pts)
-    t.maal_vandret(-rb, 0, -rb * 1.4, hjaelp_fra=0)
-    t.maal_lodret(0, rb, -rb * 1.4, hjaelp_fra=0)
-    t.maal_lodret(rb, bb_, -rb * 3.0, hjaelp_fra=0)
-    t.note(rb * 5.5, rb * 5.0, "Gavlrem uden paa - front/bag i fuld laengde",
-           rb * .5, rb * 4.0)
-    t.note(rb * 5.5, -rb * 3.4, "Limfuge mellem de to laegter",
-           rb * 3.0, rb)
-    t.udsnit(-rb * 4.5, -rb * 4.5, vis, vis)
+
+    t = Tegning(enhed=vis / 24.0)
+    for _, pts in stk:
+        klippet = _klip_boks(pts, 0, vis, 0, vis)
+        if klippet:
+            t.polygon(klippet)
+
+    t.maal_vandret(0, rb, -rb * 1.1, hjaelp_fra=0)
+    t.maal_lodret(0, rb, -rb * 1.1, hjaelp_fra=0)
+    t.maal_lodret(rb, bb_, -rb * 2.5, hjaelp_fra=0)
+    t.note(rb * 2.2, rb * 5.2, "Gavlrem inde mellem front og bag",
+           rb * 0.5, rb * 4.4)
+    t.note(rb * 2.8, rb * 3.4, "Limfuge mellem de to l\u00e6gter",
+           rb * 2.4, rb)
     return {"bundrem_hjoerne": _ark(
-        t, "DETALJE: bundremmens hjoerne",
+        t, "DETALJE: bundremmens hj\u00f8rne",
         "Gavlrem %.0f mm, front/bag %.0f mm (2 x %.0f limet)"
         % (rb, bb_, rb))}
 
