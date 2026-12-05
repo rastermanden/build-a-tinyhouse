@@ -131,8 +131,9 @@ Den viser, hvordan du bygger træskelettet parametrisk i FreeCAD med vores dimen
 ét sted og få både 3D-model og tegninger til at følge med. Med links til de relevante
 FreeCAD-workbenches.
 
-Byggevejledningen viser kumulative model-SVG'er og målsatte samlingsdetaljer på de modellerede
-trin. For at regenerere både `ud/`-outputtet og standardhusets website-assets:
+Byggevejledningen viser model-SVG'er og målsatte samlingsdetaljer på de modellerede trin
+(bundrem, spær og regler samt gulv). For at regenerere både `ud/`-outputtet og standardhusets
+website-assets:
 
 ```bash
 freecadcmd --console freecad/byg_alle.py

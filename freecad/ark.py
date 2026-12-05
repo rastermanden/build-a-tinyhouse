@@ -2,9 +2,8 @@
 """
 Maalsatte detaljeark for hvert emne i huset.
 
-Hvert ark henter emnets kontur fra dets faktiske Shape og haenger maalene
-op paa konturens egne hjoerner. Der skrives ingen maal i haanden - et ark
-kan derfor ikke komme til at vise andet end emnet er bygget af.
+Hvert ark henter konturerne fra modellens faktiske Shapes og sætter kun mål,
+der svarer direkte til den viste geometri og regnearkets mål.
 
 Se detaljer.py for selve maalsaetningsvaerktoejet.
 """
@@ -571,7 +570,6 @@ def vaegramme_front(doc):
         t.polygon(pts)
 
     t.maal_vandret(0, L, rz - L * 0.08, hjaelp_fra=rz)
-    t.maal_lodret(rz, oplaeg_f, -L * 0.07, hjaelp_fra=0)
     if len(regel_xs) >= 2:
         t.maal_vandret(regel_xs[0], regel_xs[1], oplaeg_f + L * 0.07,
                        txt="c/c %.0f" % modul, hjaelp_fra=oplaeg_f)
@@ -584,8 +582,7 @@ def vaegramme_front(doc):
            modul + rb * 0.5, rz + 40)
 
     return {"vaegramme_front": _ark(
-        t, "V\u00c6GRAMME, FORV\u00c6G (liggende)  -  %.0f x %.0f mm"
-        % (L, oplaeg_f - rz),
+        t, "V\u00c6GRAMME, FORV\u00c6G (liggende)  -  %.0f mm" % L,
         "Regler %.0f x %.0f mm (c/c %.0f mm), hj\u00f8rnestolper og topskinne"
         % (rb, rh, modul))}
 
@@ -656,8 +653,9 @@ def spaer_fra_gavl(doc):
 
     return {"spaer_fra_gavl": _ark(
         t, "SP\u00c6R SET FRA GAVLEN  -  bredde %.0f mm" % B,
-        "Ensidigt tagfald fra forv\u00e6g (%.0f mm) til bagv\u00e6g (%.0f mm)  -  "
-        "fald %.0f mm over %.0f mm" % (vf, vb, float(s.fald), B))}
+        "Ensidigt tagfald fra forv\u00e6g (v\u00e6gtop %.0f mm over terr\u00e6n) til "
+        "bagv\u00e6g (v\u00e6gtop %.0f mm over terr\u00e6n)  -  fald %.0f mm over %.0f mm"
+        % (vf, vb, float(s.fald), B))}
 
 
 def spaer_fra_side(doc):
@@ -683,7 +681,6 @@ def spaer_fra_side(doc):
         t.polygon(pts)
 
     t.maal_vandret(0, L, z_min - L * 0.08, hjaelp_fra=z_min)
-    t.maal_lodret(0, z_max, -L * 0.07, hjaelp_fra=0)
     if len(spaer_xs) >= 3:
         t.maal_vandret(spaer_xs[1], spaer_xs[2], z_max + L * 0.07,
                        txt="c/c %.0f" % modul, hjaelp_fra=z_max)
@@ -701,19 +698,22 @@ def spaer_fra_side(doc):
 
 
 def gulv_ovenfra(doc):
-    """Overblik oppefra over det modellerede gulv og stroeerne under det."""
+    """Overblik oppefra over det modellerede gulv, vaeginderside og stroeer."""
     s = doc.Spreadsheet
     L, B = float(s.laengde), float(s.bredde)
+    rh = float(s.regel_h)
     bh, gt, gb = float(s.bundrem_h), float(s.gulv_t), float(s.gulv_b)
     luft, modul = float(s.gulv_luft), float(s.modul)
     gulv_rest = float(s.gulv_rest)
 
     ramme = _gruppe_objekter(doc, ["Trin1_bundrem"])
     stroeer = _gruppe_objekter(doc, ["Trin1_stroe"])
+    vaegge = _gruppe_objekter(doc, ["Trin2_vaegregler", "Trin4_gavlregler"])
     gulv = _gruppe_objekter(doc, ["Trin6_gulv"])
 
     ramme_stk = _konturer_objekter(ramme, (0, 0, 1), bh / 2, ("x", "y"))
     stroe_stk = _konturer_objekter(stroeer, (0, 0, 1), bh / 2, ("x", "y"))
+    vaeg_stk = _konturer_objekter(vaegge, (0, 0, 1), bh + gt / 2, ("x", "y"))
     gulv_stk = _konturer_objekter(gulv, (0, 0, 1), bh + gt / 2, ("x", "y"))
 
     stroe_xs = sorted({(min(p[0] for p in pts) + max(p[0] for p in pts)) / 2
@@ -726,6 +726,13 @@ def gulv_ovenfra(doc):
     t = Tegning(enhed=L / 42.0)
     for _, pts in ramme_stk:
         t.polygon(pts)
+    for _, pts in vaeg_stk:
+        t.polygon(pts)
+    # Indvendig vaeglinje (regel_h = 145 mm fra yderkant) definerer 2 mm-luften.
+    t.linje(rh, rh, L - rh, rh, "notelinje")
+    t.linje(L - rh, rh, L - rh, B - rh, "notelinje")
+    t.linje(L - rh, B - rh, rh, B - rh, "notelinje")
+    t.linje(rh, B - rh, rh, rh, "notelinje")
     for _, pts in gulv_stk:
         t.polygon(pts)
     for sx in stroe_xs:
@@ -741,20 +748,20 @@ def gulv_ovenfra(doc):
     t.note(mid_stroe + L * 0.04, B * 1.12,
            "Stiplede linjer: str\u00f8er under gulvet (c/c %.0f mm)" % modul,
            mid_stroe, B * 0.90)
-    t.note(L * 0.62, -B * 0.25,
-           "%.0f mm udvidelsesluft mod v\u00e6gge" % luft,
-           gx1, gy0)
+    t.note(L * 0.56, -B * 0.25,
+           "%.0f mm luft mellem gulv og v\u00e6ginderside" % luft,
+           L - rh - luft * 0.5, gy0)
 
     return {"gulv_ovenfra": _ark(
         t, "GULV OPPEFRA: %.0f x %.0f mm gulvbr\u00e6dder over str\u00f8er"
         % (gt, gb),
         "Gulvflade %.0f x %.0f mm  -  %d hele br\u00e6dder + sidste r\u00e6kke "
-        "%.0f mm  -  %.0f mm luft til v\u00e6gge"
+        "%.0f mm  -  %.0f mm luft mod v\u00e6ginderside"
         % (gx1 - gx0, gy1 - gy0, int(s.antal_gulv), gulv_rest, luft))}
 
 
 def gulv_tvaersnit(doc):
-    """Lodret tvaersnit ved forvaeggen: gulvbraedder oven paa stroe."""
+    """Lodret tvaersnit ved forvaeggen: gulvbraedder oven paa stroe med vaeginderside."""
     s = doc.Spreadsheet
     rb, bb_, rh = float(s.regel_b), float(s.bundrem_b), float(s.regel_h)
     bh, bt = float(s.bundrem_h), float(s.braet_t)
@@ -766,12 +773,25 @@ def gulv_tvaersnit(doc):
         "Trin1_bundrem", "Trin1_stroe", "Trin1_gulvbraedder", "Trin6_gulv",
     ])
     stk = _konturer_objekter(emner, (1, 0, 0), x_snit, ("y", "z"))
+    vaeg_top = bh + gt + 75.0
+    # Vaegreglens inderside (y = regel_h) ligger i nabosnittet ved x = modul + rb/2
+    # og er den flade, gulvets 2 mm luft maales ind mod.
+    vaeg_stk = _konturer_objekter(
+        _gruppe_objekter(doc, ["Trin2_vaegregler"]),
+        (1, 0, 0), float(s.modul) + rb / 2, ("y", "z"),
+    )
 
     t = Tegning(enhed=vis_y / 28.0)
     for _, pts in stk:
         klippet = _klip_boks(pts, 0, vis_y, -bt, bh + gt)
         if klippet:
             t.polygon(klippet)
+    for _, pts in vaeg_stk:
+        klippet = _klip_boks(pts, 0, rh, bh, vaeg_top)
+        if klippet:
+            t.polygon(klippet)
+    t.linje(rh, bh, rh, vaeg_top + t.e * 1.4, "hjaelp")
+    t.linje(rh + luft, bh + gt, rh + luft, vaeg_top + t.e * 1.4, "hjaelp")
 
     gy0 = rh + luft
     t.maal_vandret(gy0, gy0 + gb, bh + gt + t.e * 2.2, hjaelp_fra=bh + gt)
@@ -785,11 +805,12 @@ def gulv_tvaersnit(doc):
            "Str\u00f8 %.0f x %.0f mm med %.0f mm undersidebr\u00e6t"
            % (rb, bh, bt),
            bb_ * 1.8, bh * 0.45)
-    t.note(rh + luft * 0.5 + t.e * 2.5, bh + gt + t.e * 4.4,
-           "%.0f mm luft mod v\u00e6gregel" % luft,
-           rh + luft * 0.5, bh + gt * 0.5)
+    t.note(rh + luft + t.e * 2.2, vaeg_top + t.e * 1.1,
+           "%.0f mm luft mellem v\u00e6ginderside og gulvbr\u00e6t" % luft,
+           rh + luft * 0.5, vaeg_top + t.e * 0.6)
 
     return {"gulv_tvaersnit": _ark(
         t, "GULV TV\u00c6RSNIT: gulvbr\u00e6dder p\u00e5 str\u00f8",
         "%.0f x %.0f mm gulvbr\u00e6dder direkte p\u00e5 %.0f x %.0f mm str\u00f8  -  "
-        "%.0f mm luft til v\u00e6g" % (gt, gb, rb, bh, luft))}
+        "%.0f mm luft mod v\u00e6ginderside (%.0f mm v\u00e6gregel)"
+        % (gt, gb, rb, bh, luft, rh))}
