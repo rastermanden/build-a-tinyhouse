@@ -189,7 +189,6 @@ function buildBundrem() {
       `
       <!-- Underlag / trailer -->
       <rect class="steel" x="120" y="270" width="350" height="40" rx="3"/>
-      <text class="lbl" x="295" y="295" text-anchor="middle">Trailerchassis eller fundament</text>
       <!-- Fugtspærre -->
       <rect class="barrier" x="160" y="261" width="270" height="9"/>
       <!-- Bundrem -->
@@ -199,6 +198,7 @@ function buildBundrem() {
       <rect class="wood-hi" x="257" y="118" width="26" height="12" rx="2"/>
       <rect fill="#3f613b" x="265" y="130" width="10" height="188" rx="1"/>
       <rect class="wood-hi" x="255" y="310" width="30" height="11" rx="2"/>
+      <text class="lbl" x="295" y="346" text-anchor="middle">Trailerchassis eller fundament</text>
       <!-- Spændingspile -->
       <line x1="226" y1="110" x2="226" y2="146" stroke="#3f613b" stroke-width="2" marker-end="url(#arr-green)"/>
       <line x1="314" y1="110" x2="314" y2="146" stroke="#3f613b" stroke-width="2" marker-end="url(#arr-green)"/>
@@ -1016,31 +1016,32 @@ function facadeSection(highlight) {
   // Lodret snit: UDVENDIGT til venstre, VÆG til højre
   return `
     <text class="lbl-sm" x="155" y="72" text-anchor="middle">UDVENDIGT</text>
-    <text class="lbl-sm" x="345" y="72" text-anchor="middle">VÆGKONSTRUKTION</text>
+    <text class="lbl-sm" x="355" y="72" text-anchor="middle">VÆGKONSTRUKTION</text>
 
     <!-- Væg + vindspærre -->
-    <rect class="iso-box" x="285" y="95" width="110" height="240"/>
-    <text class="lbl-sm" x="340" y="218" text-anchor="middle">Væg</text>
+    <rect class="iso-box" x="305" y="95" width="100" height="240"/>
+    <text class="lbl-sm" x="355" y="218" text-anchor="middle">Væg</text>
     <g class="${m('vind')}">
-      <rect class="${highlight === 'vind' ? 'wood-hi' : 'wind'}" x="257" y="95" width="28" height="240"/>
+      <rect class="${highlight === 'vind' ? 'wood-hi' : 'wind'}" x="277" y="95" width="28" height="240"/>
     </g>
 
     <!-- Lodret afstandsliste 25 x 50 mm -->
     <g class="${m('afstand')}">
-      <rect class="${highlight === 'afstand' ? 'wood-hi' : 'wood'}" x="215" y="108" width="42" height="214"/>
+      <rect class="${highlight === 'afstand' ? 'wood-hi' : 'wood'}" x="245" y="108" width="32" height="214"/>
     </g>
 
-    <!-- Luftspalte + luftstrøm -->
+    <!-- Synlig luftspalte + luftstrøm mellem afstandsliste og brædder -->
     <g class="${m('vent')}">
-      <path class="air" d="M236 336 L236 86"/>
+      <rect x="209" y="108" width="36" height="214" fill="#eef6fa"/>
+      <path class="air" d="M227 336 L227 86"/>
     </g>
 
     <!-- Facadebrædder (nedefra og op) -->
     <g class="${m('braedder')}">
-      <rect class="${highlight === 'braedder' ? 'wood-hi' : 'wood-light'}" x="180" y="112" width="28" height="44"/>
-      <rect class="${highlight === 'braedder' ? 'wood-hi' : 'wood-light'}" x="180" y="162" width="28" height="44"/>
-      <rect class="${highlight === 'braedder' ? 'wood-hi' : 'wood-light'}" x="180" y="212" width="28" height="44"/>
-      <rect class="${highlight === 'braedder' ? 'wood-hi' : 'wood-light'}" x="180" y="262" width="28" height="44"/>
+      <rect class="${highlight === 'braedder' ? 'wood-hi' : 'wood-light'}" x="181" y="112" width="28" height="44"/>
+      <rect class="${highlight === 'braedder' ? 'wood-hi' : 'wood-light'}" x="181" y="162" width="28" height="44"/>
+      <rect class="${highlight === 'braedder' ? 'wood-hi' : 'wood-light'}" x="181" y="212" width="28" height="44"/>
+      <rect class="${highlight === 'braedder' ? 'wood-hi' : 'wood-light'}" x="181" y="262" width="28" height="44"/>
     </g>
   `;
 }
@@ -1052,10 +1053,10 @@ function buildFacade() {
       'Overblik · Ventileret yderbeklædning',
       `
       ${facadeSection(null)}
-      ${callout(180, 184, 445, 130, 'Facadebrædder', 'Regnskærm monteret nedefra og op', 'start')}
-      ${callout(236, 150, 445, 198, 'Lodret afstandsliste (25 × 50 mm)', 'Skaber luftspalte bag brædderne', 'start', true)}
-      ${callout(271, 245, 445, 266, 'Hel, tapet vindspærre', 'Beskytter isoleringen bag spalten', 'start')}
-      ${callout(236, 326, 445, 330, 'Åben for neden og for oven', 'Luft tørrer konstruktionen ud', 'start', true)}
+      ${callout(195, 184, 445, 130, 'Facadebrædder', 'Regnskærm monteret nedefra og op', 'start')}
+      ${callout(261, 150, 445, 198, 'Lodret afstandsliste (25 × 50 mm)', 'Skaber luftspalte bag brædderne', 'start', true)}
+      ${callout(291, 245, 445, 266, 'Hel, tapet vindspærre', 'Beskytter isoleringen bag spalten', 'start')}
+      ${callout(227, 326, 445, 330, 'Åben for neden og for oven', 'Luft tørrer konstruktionen ud', 'start', true)}
       `,
       'Trin 8 · Overblik',
     ),
@@ -1067,9 +1068,9 @@ function buildFacade() {
       '1 · Kontrollér at vindspærren er hel og tapet',
       `
       ${facadeSection('vind')}
-      <rect class="tape" x="255" y="194" width="32" height="14" rx="2"/>
-      ${callout(271, 201, 445, 175, 'Vindspærre tjekkes før beklædning', 'Samlinger og skader tapes tæt', 'start', true)}
-      ${callout(285, 280, 445, 255, 'Beskytter isoleringen', 'Ingen kold vind må trænge ind', 'start')}
+      <rect class="tape" x="275" y="194" width="32" height="14" rx="2"/>
+      ${callout(291, 201, 445, 175, 'Vindspærre tjekkes før beklædning', 'Samlinger og skader tapes tæt', 'start', true)}
+      ${callout(305, 280, 445, 255, 'Beskytter isoleringen', 'Ingen kold vind må trænge ind', 'start')}
       `,
       'Trin 8 · Handling 1',
     ),
@@ -1081,8 +1082,8 @@ function buildFacade() {
       '2 · Lodrette afstandslister (25 × 50 mm)',
       `
       ${facadeSection('afstand')}
-      ${callout(236, 210, 445, 175, 'Lodrette afstandslister (25 × 50 mm)', 'Skrues ind i vægreglerne pr. 60 cm', 'start', true)}
-      ${callout(215, 280, 445, 255, 'Luftspalte bag beklædningen', 'Fugt kan løbe af og tørre væk', 'start')}
+      ${callout(261, 210, 445, 175, 'Lodrette afstandslister (25 × 50 mm)', 'Skrues ind i vægreglerne pr. 60 cm', 'start', true)}
+      ${callout(227, 280, 445, 255, 'Luftspalte bag beklædningen', 'Fugt kan løbe af og tørre væk', 'start')}
       `,
       'Trin 8 · Handling 2',
     ),
@@ -1122,11 +1123,11 @@ function buildFacade() {
       '4 · Luftåbning for neden og for oven',
       `
       ${facadeSection('vent')}
-      <rect x="176" y="90" width="82" height="20" fill="#eef6fa" stroke="#2b6f96" stroke-width="1.6" stroke-dasharray="4 3"/>
-      <rect x="176" y="314" width="82" height="20" fill="#eef6fa" stroke="#2b6f96" stroke-width="1.6" stroke-dasharray="4 3"/>
-      ${callout(258, 100, 445, 138, 'Åben udluftning for oven', 'Varm, fugtig luft slipper ud', 'start', true)}
-      ${callout(236, 210, 445, 215, 'Fri luftspalte hele vejen', 'Må ikke lukkes af isolering eller fugemasse', 'start')}
-      ${callout(258, 324, 445, 294, 'Åben indtagning for neden', 'Gerne med insektnet mod mus og hvepse', 'start', true)}
+      <rect x="209" y="90" width="36" height="18" fill="#eef6fa" stroke="#2b6f96" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <rect x="209" y="322" width="36" height="18" fill="#eef6fa" stroke="#2b6f96" stroke-width="1.6" stroke-dasharray="4 3"/>
+      ${callout(245, 99, 445, 138, 'Åben udluftning for oven', 'Varm, fugtig luft slipper ud', 'start', true)}
+      ${callout(227, 210, 445, 215, 'Fri luftspalte hele vejen', 'Må ikke lukkes af isolering eller fugemasse', 'start')}
+      ${callout(245, 331, 445, 294, 'Åben indtagning for neden', 'Gerne med insektnet mod mus og hvepse', 'start', true)}
       `,
       'Trin 8 · Handling 4',
     ),
@@ -1143,6 +1144,9 @@ function buildFacade() {
       <!-- Vindspærre -->
       <rect class="wind" x="193" y="143" width="202" height="22"/>
       <rect class="wind" x="193" y="165" width="22" height="165"/>
+      <!-- Luftspalte bag facadebrædder -->
+      <rect x="163" y="205" width="30" height="125" fill="#eef6fa"/>
+      <rect x="255" y="113" width="140" height="30" fill="#eef6fa"/>
       <!-- Afstandslister -->
       <rect class="wood" x="163" y="175" width="30" height="30"/>
       <rect class="wood" x="225" y="113" width="30" height="30"/>
@@ -1153,7 +1157,7 @@ function buildFacade() {
       <polygon class="wood-hi" points="117,67 225,67 225,89 139,89 139,175 117,175"/>
 
       ${callout(128, 78, 445, 135, 'Hjørneliste i to brædder', 'Dækker endetræ og lukker hjørnet pænt', 'start', true)}
-      ${callout(178, 190, 445, 215, 'Luftspalte bag facaden', 'Bevares åben ved top og bund', 'start')}
+      ${callout(178, 260, 445, 215, 'Luftspalte bag facaden', 'Bevares åben ved top og bund', 'start')}
       ${callout(310, 101, 445, 288, 'Facadebrædder', 'Slutter ind bag hjørnelisten', 'start')}
       `,
       'Trin 8 · Handling 5',

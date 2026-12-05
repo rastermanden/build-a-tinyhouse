@@ -63,47 +63,48 @@
   
       
     <text class="lbl-sm" x="155" y="72" text-anchor="middle">UDVENDIGT</text>
-    <text class="lbl-sm" x="345" y="72" text-anchor="middle">VÆGKONSTRUKTION</text>
+    <text class="lbl-sm" x="355" y="72" text-anchor="middle">VÆGKONSTRUKTION</text>
 
     <!-- Væg + vindspærre -->
-    <rect class="iso-box" x="285" y="95" width="110" height="240"/>
-    <text class="lbl-sm" x="340" y="218" text-anchor="middle">Væg</text>
+    <rect class="iso-box" x="305" y="95" width="100" height="240"/>
+    <text class="lbl-sm" x="355" y="218" text-anchor="middle">Væg</text>
     <g class="">
-      <rect class="wind" x="257" y="95" width="28" height="240"/>
+      <rect class="wind" x="277" y="95" width="28" height="240"/>
     </g>
 
     <!-- Lodret afstandsliste 25 x 50 mm -->
     <g class="">
-      <rect class="wood" x="215" y="108" width="42" height="214"/>
+      <rect class="wood" x="245" y="108" width="32" height="214"/>
     </g>
 
-    <!-- Luftspalte + luftstrøm -->
+    <!-- Synlig luftspalte + luftstrøm mellem afstandsliste og brædder -->
     <g class="">
-      <path class="air" d="M236 336 L236 86"/>
+      <rect x="209" y="108" width="36" height="214" fill="#eef6fa"/>
+      <path class="air" d="M227 336 L227 86"/>
     </g>
 
     <!-- Facadebrædder (nedefra og op) -->
     <g class="">
-      <rect class="wood-light" x="180" y="112" width="28" height="44"/>
-      <rect class="wood-light" x="180" y="162" width="28" height="44"/>
-      <rect class="wood-light" x="180" y="212" width="28" height="44"/>
-      <rect class="wood-light" x="180" y="262" width="28" height="44"/>
+      <rect class="wood-light" x="181" y="112" width="28" height="44"/>
+      <rect class="wood-light" x="181" y="162" width="28" height="44"/>
+      <rect class="wood-light" x="181" y="212" width="28" height="44"/>
+      <rect class="wood-light" x="181" y="262" width="28" height="44"/>
     </g>
   
-      <line class="lead" x1="180" y1="184" x2="445" y2="130"/>
-  <circle cx="180" cy="184" r="3.2" fill="#6d4835"/>
+      <line class="lead" x1="195" y1="184" x2="445" y2="130"/>
+  <circle cx="195" cy="184" r="3.2" fill="#6d4835"/>
   <text class="lbl" x="451" y="134" text-anchor="start">Facadebrædder</text>
   <text class="lbl-sm" x="451" y="151" text-anchor="start">Regnskærm monteret nedefra og op</text>
-      <line class="lead-hi" x1="236" y1="150" x2="445" y2="198"/>
-  <circle cx="236" cy="150" r="3.2" fill="#3f613b"/>
+      <line class="lead-hi" x1="261" y1="150" x2="445" y2="198"/>
+  <circle cx="261" cy="150" r="3.2" fill="#3f613b"/>
   <text class="lbl-hi" x="451" y="202" text-anchor="start">Lodret afstandsliste (25 × 50 mm)</text>
   <text class="lbl-sm" x="451" y="219" text-anchor="start">Skaber luftspalte bag brædderne</text>
-      <line class="lead" x1="271" y1="245" x2="445" y2="266"/>
-  <circle cx="271" cy="245" r="3.2" fill="#6d4835"/>
+      <line class="lead" x1="291" y1="245" x2="445" y2="266"/>
+  <circle cx="291" cy="245" r="3.2" fill="#6d4835"/>
   <text class="lbl" x="451" y="270" text-anchor="start">Hel, tapet vindspærre</text>
   <text class="lbl-sm" x="451" y="287" text-anchor="start">Beskytter isoleringen bag spalten</text>
-      <line class="lead-hi" x1="236" y1="326" x2="445" y2="330"/>
-  <circle cx="236" cy="326" r="3.2" fill="#3f613b"/>
+      <line class="lead-hi" x1="227" y1="326" x2="445" y2="330"/>
+  <circle cx="227" cy="326" r="3.2" fill="#3f613b"/>
   <text class="lbl-hi" x="451" y="334" text-anchor="start">Åben for neden og for oven</text>
   <text class="lbl-sm" x="451" y="351" text-anchor="start">Luft tørrer konstruktionen ud</text>
       

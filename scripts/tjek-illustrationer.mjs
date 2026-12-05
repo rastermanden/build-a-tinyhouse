@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// Verificerer BUAT-11 del 2 (action-drawings) mod det byggede Astro-site i dist/
-// og de statiske illustrationer i public/tegninger/6000x3350/illustrationer/.
-// Kilde: brugerens ønske om tegninger på alle byggesteps samt BUAT-11-specifikationen.
+// Verificerer de statiske guide-illustrationer i
+// public/tegninger/6000x3350/illustrationer/ og de byggede trin-sider i dist/.
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

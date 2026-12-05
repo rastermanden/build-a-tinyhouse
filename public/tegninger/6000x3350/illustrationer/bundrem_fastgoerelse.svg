@@ -63,7 +63,6 @@
   
       <!-- Underlag / trailer -->
       <rect class="steel" x="120" y="270" width="350" height="40" rx="3"/>
-      <text class="lbl" x="295" y="295" text-anchor="middle">Trailerchassis eller fundament</text>
       <!-- Fugtspærre -->
       <rect class="barrier" x="160" y="261" width="270" height="9"/>
       <!-- Bundrem -->
@@ -77,6 +76,7 @@
       <rect class="wood-hi" x="257" y="118" width="26" height="12" rx="2"/>
       <rect fill="#3f613b" x="265" y="130" width="10" height="188" rx="1"/>
       <rect class="wood-hi" x="255" y="310" width="30" height="11" rx="2"/>
+      <text class="lbl" x="295" y="346" text-anchor="middle">Trailerchassis eller fundament</text>
       <!-- Spændingspile -->
       <line x1="226" y1="110" x2="226" y2="146" stroke="#3f613b" stroke-width="2" marker-end="url(#arr-green)"/>
       <line x1="314" y1="110" x2="314" y2="146" stroke="#3f613b" stroke-width="2" marker-end="url(#arr-green)"/>
