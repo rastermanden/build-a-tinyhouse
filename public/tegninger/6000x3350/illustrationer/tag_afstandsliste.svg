@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="2 · Afstandslister langs spærene giver luftspalte">
+  <defs>
+    <pattern id="iso" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#f3e1c4"/>
+      <path d="M0 4 Q4 0 8 4 T16 4 M0 12 Q4 8 8 12 T16 12" fill="none" stroke="#c09058" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="mesh" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 0 L10 0 M0 0 L0 10" fill="none" stroke="#85583c" stroke-width="0.9" opacity="0.75"/>
+    </pattern>
+    <pattern id="ground" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="14" stroke="#b5a898" stroke-width="1.2"/>
+    </pattern>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L9 5 L1 8.5 Z" fill="#5b3d2f"/>
+    </marker>
+    <marker id="arr-air" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L9 5 L1 8.5 Z" fill="#2b6f96"/>
+    </marker>
+    <marker id="arr-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L9 5 L1 8.5 Z" fill="#b5482a"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 L9 5 L1 8.5 Z" fill="#3f613b"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #fcfaf6; }
+    .hdr { fill: #f3ebdf; }
+    .ftr { fill: #f3ebdf; }
+    .sep { stroke: #e0cfb8; stroke-width: 1.2; }
+    .title { font: 700 17px system-ui, -apple-system, sans-serif; fill: #4a3023; }
+    .tag { font: 600 12.5px system-ui, -apple-system, sans-serif; fill: #4a6046; text-anchor: end; }
+    .notice { font: 600 13px system-ui, -apple-system, sans-serif; fill: #6d4835; }
+    .lbl { font: 600 14px system-ui, -apple-system, sans-serif; fill: #3f2a1f; }
+    .lbl-sm { font: 500 12.5px system-ui, -apple-system, sans-serif; fill: #6d4835; }
+    .lbl-hi { font: 700 14px system-ui, -apple-system, sans-serif; fill: #2f4d2c; }
+    .lbl-warn { font: 700 13.5px system-ui, -apple-system, sans-serif; fill: #a63d22; }
+    .lbl-blue { font: 700 13.5px system-ui, -apple-system, sans-serif; fill: #225a7a; }
+    .wood { fill: #e7d1b1; stroke: #5b3d2f; stroke-width: 1.8; stroke-linejoin: round; }
+    .wood-light { fill: #f2e4cc; stroke: #6d4835; stroke-width: 1.5; stroke-linejoin: round; }
+    .wood-hi { fill: #cfe0c8; stroke: #3f613b; stroke-width: 2.4; stroke-linejoin: round; }
+    .wood-x { stroke: #9d7a58; stroke-width: 1; opacity: 0.65; }
+    .steel { fill: #cfd6dc; stroke: #4b5563; stroke-width: 1.8; stroke-linejoin: round; }
+    .barrier { fill: #3b3b3b; stroke: #1f1f1f; stroke-width: 1.2; }
+    .vapor { stroke: #226491; stroke-width: 3.5; fill: none; }
+    .wind { fill: #d7e4d3; stroke: #3f613b; stroke-width: 1.8; }
+    .tape { fill: #d65a31; stroke: #8f3518; stroke-width: 1.2; }
+    .iso-box { fill: url(#iso); stroke: #a87943; stroke-width: 1.6; }
+    .iso-hi { fill: url(#iso); stroke: #3f613b; stroke-width: 2.6; }
+    .plaster-base { fill: #dfc5a5; stroke: #7d583c; stroke-width: 1.6; }
+    .plaster-fin { fill: #f2e5d3; stroke: #8c6648; stroke-width: 1.6; }
+    .lead { stroke: #6d4835; stroke-width: 1.3; fill: none; }
+    .lead-hi { stroke: #3f613b; stroke-width: 1.6; fill: none; }
+    .air { stroke: #2b6f96; stroke-width: 2.2; stroke-dasharray: 6 4; fill: none; marker-end: url(#arr-air); }
+    .muted { opacity: 0.45; }
+  </style>
+  <rect class="bg" width="800" height="420" rx="8"/>
+  <rect class="hdr" width="800" height="42" rx="8"/>
+  <rect class="hdr" y="20" width="800" height="22"/>
+  <line class="sep" x1="0" y1="42" x2="800" y2="42"/>
+  <text class="title" x="22" y="27">2 · Afstandslister langs spærene giver luftspalte</text>
+  <text class="tag" x="778" y="26">Trin 7 · Handling 2</text>
+  
+      
+    <text class="lbl-sm" x="115" y="74" text-anchor="middle">HØJ FORKANT</text>
+    <text class="lbl-sm" x="455" y="74" text-anchor="middle">LAV BAGKANT (fald 5,12°)</text>
+    <g transform="translate(80, 128) rotate(5.12)">
+      <!-- Tagdækning -->
+      <g class=" muted">
+        <path d="M-8 0 L396 0 L396 14 L-8 14 Z" class="steel"/>
+      </g>
+      <!-- Taglægter 38 x 73 mm (på tværs) -->
+      <g class=" muted">
+        <rect class="wood" x="16" y="14" width="42" height="24"/>
+  <line class="wood-x" x1="16" y1="14" x2="58" y2="38"/>
+  <line class="wood-x" x1="58" y1="14" x2="16" y2="38"/>
+        <rect class="wood" x="128" y="14" width="42" height="24"/>
+  <line class="wood-x" x1="128" y1="14" x2="170" y2="38"/>
+  <line class="wood-x" x1="170" y1="14" x2="128" y2="38"/>
+        <rect class="wood" x="240" y="14" width="42" height="24"/>
+  <line class="wood-x" x1="240" y1="14" x2="282" y2="38"/>
+  <line class="wood-x" x1="282" y1="14" x2="240" y2="38"/>
+        <rect class="wood" x="342" y="14" width="42" height="24"/>
+  <line class="wood-x" x1="342" y1="14" x2="384" y2="38"/>
+  <line class="wood-x" x1="384" y1="14" x2="342" y2="38"/>
+      </g>
+      <!-- Afstandsliste 25 x 50 mm langs spær (ventilationsspalte) -->
+      <g class="">
+        <rect class="wood-hi" x="0" y="38" width="388" height="20"/>
+        <path class="air" d="M368 48 L22 48"/>
+      </g>
+      <!-- Diffusionsåbent undertag -->
+      <g class=" muted">
+        <line x1="-6" y1="62" x2="394" y2="62" stroke="#226491" stroke-width="4.5"/>
+      </g>
+      <!-- Spær 45 x 195 mm -->
+      <rect class="wood" x="0" y="66" width="388" height="72"/>
+      <text class="lbl-sm" x="194" y="108" text-anchor="middle">Tagspær (45 × 195 mm)</text>
+    </g>
+  
+      <line class="lead-hi" x1="445" y1="214" x2="510" y2="178"/>
+  <circle cx="445" cy="214" r="3.2" fill="#3f613b"/>
+  <text class="lbl-hi" x="516" y="182" text-anchor="start">Afstandsliste (25 × 50 mm)</text>
+  <text class="lbl-sm" x="516" y="199" text-anchor="start">Lægges langs hvert spær over undertaget</text>
+      <line class="lead" x1="270" y1="196" x2="510" y2="256"/>
+  <circle cx="270" cy="196" r="3.2" fill="#6d4835"/>
+  <text class="lbl" x="516" y="260" text-anchor="start">Ventileret luftspalte</text>
+  <text class="lbl-sm" x="516" y="277" text-anchor="start">Luft stiger fra bagkant til forkant</text>
+      
+  <rect class="ftr" y="384" width="800" height="36" rx="8"/>
+  <rect class="ftr" y="384" width="800" height="16"/>
+  <line class="sep" x1="0" y1="384" x2="800" y2="384"/>
+  <text class="notice" x="22" y="407">Vejledende illustration. Ikke en savtegning.</text>
+</svg>
