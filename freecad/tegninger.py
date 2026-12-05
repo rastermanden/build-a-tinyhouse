@@ -109,13 +109,13 @@ def byggetrin_svg(doc, udmappe):
         if not hidtil:
             continue
         samlet = Part.makeCompound(hidtil)
-        # Trin 1 (bundrem) er flad (ca. 218 mm hoej mod 6000 mm lang). En ren
-        # sideprojektion drejet 90 grader giver en ekstremt lang lodret stribe,
-        # saa bundremmen projiceres skraat oppefra i bredformat.
+        # Trin 1 (bundrem) er flad (ca. 218 mm hoej mod 6000 mm lang) og bruger
+        # en lidt stejlere vinkel; de oevrige trin projiceres skraat i bredformat
+        # uden 90-graders drejning, saa huset staar opret i stedet for hoejkant.
         if gruppenavn == "Trin1_bundrem":
             retning, drej, streg = (1, -1, 0.8), False, 4
         else:
-            retning, drej, streg = (1, -1, 0), True, 2
+            retning, drej, streg = (1, -1, 0.55), False, 4
         fragment, kasse, (bred, hoej) = projicer(samlet, retning, drej)
         filnavn = gruppenavn.replace("Trin", "trin", 1).lower() + ".svg"
         indhold = ('<g transform="rotate(90)">%s</g>' % fragment
