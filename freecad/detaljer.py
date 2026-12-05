@@ -64,8 +64,13 @@ class Tegning:
             t += ' transform="rotate(%d %.2f %.2f)"' % (drej, x, -z)
         t += ">%s</text>" % txt
         self.dele.append(t)
-        self._sesd(x - len(str(txt)) * self.e * 0.3, -z)
-        self._sesd(x + len(str(txt)) * self.e * 0.3, -z - self.e)
+        if klasse == "note":
+            # .note er venstrestillet (text-anchor:start) og gaar kun til hoejre for x.
+            self._sesd(x, -z)
+            self._sesd(x + len(str(txt)) * self.e * 0.55, -z - self.e)
+        else:
+            self._sesd(x - len(str(txt)) * self.e * 0.3, -z)
+            self._sesd(x + len(str(txt)) * self.e * 0.3, -z - self.e)
 
     def _pil(self, x, z, retning):
         """Pilespids i (x,z) pegende i retning (dx,dz), normaliseret."""

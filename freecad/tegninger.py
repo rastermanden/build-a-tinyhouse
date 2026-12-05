@@ -109,13 +109,22 @@ def byggetrin_svg(doc, udmappe):
         if not hidtil:
             continue
         samlet = Part.makeCompound(hidtil)
-        fragment, kasse, (bred, hoej) = projicer(samlet, (1, -1, 0), True)
+        # Trin 1 (bundrem) er flad (ca. 218 mm hoej mod 6000 mm lang). En ren
+        # sideprojektion drejet 90 grader giver en ekstremt lang lodret stribe,
+        # saa bundremmen projiceres skraat oppefra i bredformat.
+        if gruppenavn == "Trin1_bundrem":
+            retning, drej, streg = (1, -1, 0.8), False, 4
+        else:
+            retning, drej, streg = (1, -1, 0), True, 2
+        fragment, kasse, (bred, hoej) = projicer(samlet, retning, drej)
         filnavn = gruppenavn.replace("Trin", "trin", 1).lower() + ".svg"
+        indhold = ('<g transform="rotate(90)">%s</g>' % fragment
+                   if drej else fragment)
         svg = ('<svg viewBox="%.0f %.0f %.0f %.0f" '
                'xmlns="http://www.w3.org/2000/svg">'
-               '<style>path{fill:none;stroke:#26352b;stroke-width:2;'
-               'stroke-linejoin:round}</style><g transform="rotate(90)">%s</g></svg>'
-               % (kasse[0], kasse[1], kasse[2], kasse[3], fragment))
+               '<style>path{fill:none;stroke:#26352b;stroke-width:%d;'
+               'stroke-linejoin:round}</style>%s</svg>'
+               % (kasse[0], kasse[1], kasse[2], kasse[3], streg, indhold))
         with open(os.path.join(mappe, filnavn), "w") as f:
             f.write(svg)
         resultat.append((gruppenavn, filnavn, titel, antal))
