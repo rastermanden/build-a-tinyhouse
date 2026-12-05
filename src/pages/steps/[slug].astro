@@ -71,8 +71,8 @@ const naboNaeste = naeste
   ? { titel: naeste.data.titel, slug: naeste.id, order: naeste.data.order }
   : undefined;
 
-// Kun trin som FreeCAD-skelettet faktisk modellerer. Tegningerne kopieres
-// fra FreeCADs genererede output til public/tegninger/ efter regenerering.
+// Konstruktionstegninger fra FreeCAD (trin 1-3) samt statiske, vejledende
+// illustrationer (alle 9 trin) under public/tegninger/6000x3350/.
 interface TegningFigur {
   sti: string;
   alt: string;
@@ -80,22 +80,32 @@ interface TegningFigur {
 }
 
 interface TrinTegninger {
+  overskrift: string;
   noter: string;
   hoved?: TegningFigur;
   handlinger: Record<number, TegningFigur[]>;
 }
 
 const tegningRod = href('tegninger/6000x3350');
+const illuRod = `${tegningRod}/illustrationer`;
 
 const tegningForTrin: Record<string, TrinTegninger> = {
   bundrem: {
-    noter: 'Modellens første byggetrin: bundrem, strøer og gulvbrædder på undersiden. Overblikket står øverst, og detaljetegningerne står under de handlinger, de forklarer.',
+    overskrift: '📐 Konstruktionstegninger og illustrationer',
+    noter: 'Modellens første byggetrin: bundrem, strøer og gulvbrædder på undersiden, suppleret med vejledende illustrationer til fugtspærre, diagonaler og fastgørelse.',
     hoved: {
       sti: `${tegningRod}/detaljer/bundrem_ovenfra.svg`,
       alt: 'Overblik oppefra over bundrem og strøer (6000 × 3350 mm med 600 mm modul)',
       tekst: 'Overblik oppefra: ydermål 6000 × 3350 mm, dobbelt front- og bagrem (2 × 45 mm), gavlremme (45 mm) og 9 strøer (3170 mm, c/c 600 mm).',
     },
     handlinger: {
+      1: [
+        {
+          sti: `${illuRod}/bundrem_fugtspaerre.svg`,
+          alt: 'Vejledende illustration af fugtspærre mellem trailer eller sokkel og bundremmens træ',
+          tekst: 'Fugtspærre under bundremmen, så træet ikke suger fugt fra trailer, sokkel eller punktfundament. Vejledende illustration – ikke en savtegning.',
+        },
+      ],
       2: [
         {
           sti: `${tegningRod}/detaljer/bundrem_hjoerne.svg`,
@@ -106,6 +116,13 @@ const tegningForTrin: Record<string, TrinTegninger> = {
           sti: `${tegningRod}/trin/trin1_bundrem.svg`,
           alt: '3D-skitse af bundrem, strøer og gulvbrædder set skråt oppefra',
           tekst: '3D-skitse af den samlede bundrem og strøer set skråt oppefra, genereret fra FreeCAD-modellen.',
+        },
+      ],
+      3: [
+        {
+          sti: `${illuRod}/bundrem_diagonaler.svg`,
+          alt: 'Vejledende illustration af diagonalkontrol på bundrammen hvor begge diagonaler er lige lange',
+          tekst: 'Diagonalkontrol: når d₁ og d₂ er lige lange, er bundremmen retvinklet (90° i alle hjørner). Vejledende illustration – ikke en savtegning.',
         },
       ],
       4: [
@@ -120,10 +137,18 @@ const tegningForTrin: Record<string, TrinTegninger> = {
           tekst: 'Underside med gulvbrædder (23 × 121 mm): brædderne løber langs huset med forskudte stød over to nabostrøer.',
         },
       ],
+      5: [
+        {
+          sti: `${illuRod}/bundrem_fastgoerelse.svg`,
+          alt: 'Vejledende illustration af hvordan bundremmen fastgøres til trailer eller fundament med fugtspærre imellem',
+          tekst: 'Fastgørelse til underlaget: vælg beslag og bolte efter trailer eller fundament, og bevar fugtspærren hel. Vejledende illustration – ikke en savtegning.',
+        },
+      ],
     },
   },
   'spaer-og-regler': {
-    noter: 'Modellens rå træskelet frem til og med spærene – vist i bredformat fra flere vinkler. Overblikket står øverst, og de målsatte snit står under hver handling.',
+    overskrift: '📐 Konstruktionstegninger og illustrationer',
+    noter: 'Modellens rå træskelet frem til og med spærene – vist i bredformat fra flere vinkler, suppleret med en vejledende illustration af midlertidige skråstivere.',
     hoved: {
       sti: `${tegningRod}/trin/trin5_spaer.svg`,
       alt: '3D-skitse i bredformat af bundrem, vægregler, topskinner, gavlregler og spær set skråt oppefra',
@@ -145,6 +170,13 @@ const tegningForTrin: Record<string, TrinTegninger> = {
           sti: `${tegningRod}/detaljer/regel_bag.svg`,
           alt: 'Målsat vægregel til bagvæg med spejlvendt bundudskæring',
           tekst: 'Bagvægsregel (45 × 145 mm): lavere end forvæggen og med spejlvendt bundudskæring.',
+        },
+      ],
+      2: [
+        {
+          sti: `${illuRod}/spaer_skraastiver.svg`,
+          alt: 'Vejledende illustration af rejst vægramme i lod med midlertidig skråstiver til bundremmen',
+          tekst: 'Midlertidig skråstiver ved rejsning: holder væggen i lod og forbliver siddende, indtil beklædning låser skelettet. Vejledende illustration – ikke en savtegning.',
         },
       ],
       3: [
@@ -191,28 +223,329 @@ const tegningForTrin: Record<string, TrinTegninger> = {
           tekst: 'Spærsæde, bagvæg: vandret anlægsflade over bagvæggens topskinne.',
         },
       ],
+      5: [
+        {
+          sti: `${illuRod}/spaer_skraastiver.svg`,
+          alt: 'Vejledende illustration af midlertidig skråstiver der afstiver skelettet indtil beklædningen låser det fast',
+          tekst: 'Lad skråstiverne sidde på både facader og gavle, indtil vindspærre eller plader afstiver konstruktionen permanent. Vejledende illustration – ikke en savtegning.',
+        },
+      ],
     },
   },
   gulv: {
-    noter: 'Modellens massive gulvbrædder (32 × 180 mm) lagt på tværs af strøerne (45 × 195 mm, c/c 600 mm) med 2 mm udvidelsesluft mod vægindersiden.',
+    overskrift: '📐 Konstruktionstegninger og illustrationer',
+    noter: 'Overblik og bræddesnit kommer fra FreeCAD-modellen (32 × 180 mm gulvbrædder med 2 mm luft mod vægindersiden). De øvrige lag viser den skrevne metode med note om, hvor dette hus adskilte sig.',
     hoved: {
       sti: `${tegningRod}/detaljer/gulv_ovenfra.svg`,
       alt: 'Overblik oppefra over 32 × 180 mm gulvbrædder over strøer c/c 600 mm med væginderside og 2 mm luft',
       tekst: 'Overblik oppefra: gulvbrædder (32 × 180 mm) langs huset hen over de stiplede strøer (c/c 600 mm) med 2 mm luft mod vægindersiden.',
     },
     handlinger: {
+      1: [
+        {
+          sti: `${illuRod}/gulv_underplade.svg`,
+          alt: 'Vejledende illustration af underplade eller vindspærre under strøerne efter den skrevne metode',
+          tekst: 'Skrevet metode: underplade eller vindspærre under strøerne. I dette hus blev 23 × 121 mm undersidebrædder allerede monteret på bundremstrinnet.',
+        },
+      ],
+      2: [
+        {
+          sti: `${illuRod}/gulv_isolering.svg`,
+          alt: 'Vejledende illustration af træfiberisolering mellem strøerne efter den skrevne metode',
+          tekst: 'Skrevet metode: træfiberisolering tæt mellem strøerne uden sammenpresning. I dette hus var der ingen gulvisolering på indkøbslisten; i stedet lå gulvpap og 32 × 180 mm brædder direkte på strøerne.',
+        },
+      ],
+      3: [
+        {
+          sti: `${illuRod}/gulv_dampbremse.svg`,
+          alt: 'Vejledende illustration af tapet dampbremse oven på gulvisoleringen efter den skrevne metode',
+          tekst: 'Skrevet metode: dampbremse på den varme side med tapede samlinger. I dette hus blev brugt 500 g/m² gulvpap under de 32 × 180 mm brædder.',
+        },
+      ],
       4: [
         {
           sti: `${tegningRod}/detaljer/gulv_tvaersnit.svg`,
           alt: 'Lodret tværsnit ved forvæggen med væginderside, 2 mm luft, 32 × 180 mm gulvbrædder oven på 45 × 195 mm strø og 23 mm undersidebrædder',
-          tekst: 'Tværsnit: 32 × 180 mm gulvbrædder direkte oven på 45 × 195 mm strø, 2 mm luft mod vægindersiden (145 mm vægregel) og 23 mm undersidebrædder under strøen.',
+          tekst: 'Tværsnit (dette hus): 32 × 180 mm gulvbrædder oven på 45 × 195 mm strø, 2 mm luft mod vægindersiden (145 mm vægregel) og 23 mm undersidebrædder under strøen.',
+        },
+      ],
+      5: [
+        {
+          sti: `${illuRod}/gulv_planhed.svg`,
+          alt: 'Vejledende illustration af kontrol af gulvets planhed med et langt vaterpas',
+          tekst: 'Tjek planheden både på langs og på tværs med et langt vaterpas, før vægge og inventar bygges videre. Vejledende illustration – ikke en savtegning.',
         },
       ],
     },
   },
   loft: {
-    noter: 'Loftets lag (loftregler, isolering, dampbremse og loftbeklædning) er ikke med i 3D-modellen endnu; spær og konstruktionstegninger findes på trinnet Spær og regler.',
-    handlinger: {},
+    overskrift: '📐 Vejledende illustrationer',
+    noter: 'Loftets lag er ikke i 3D-modellen endnu (spær findes på trinnet Spær og regler). Illustrationerne viser den skrevne metode med note om, at dette hus brugte 15 × 95 mm granrustik-brædder direkte under spærene.',
+    hoved: {
+      sti: `${illuRod}/loft_opbygning.svg`,
+      alt: 'Vejledende overblik over loftets lag under spærene: luftspalte, isolering, 45 × 70 mm loftregler, dampbremse og loftbeklædning',
+      tekst: 'Overblik (skrevet metode): 45 × 70 mm loftregler, isolering, tapet dampbremse og loftbeklædning. I dette hus blev 15 × 95 mm granrustik-brædder sat direkte under spærene.',
+    },
+    handlinger: {
+      1: [
+        {
+          sti: `${illuRod}/loft_laegter.svg`,
+          alt: 'Vejledende illustration af 45 × 70 mm loftregler monteret på tværs under spærene',
+          tekst: 'Skrevet metode: 45 × 70 mm loftregler/lægter på tværs af spærene. I dette hus blev 15 × 95 mm loftbrædder i stedet skruet direkte op under spærene.',
+        },
+      ],
+      2: [
+        {
+          sti: `${illuRod}/loft_isolering.svg`,
+          alt: 'Vejledende illustration af træfiberisolering mellem spær med ventilationsspalte over',
+          tekst: 'Træfiberisolering i et jævnt, tæt lag mellem spær og loftregler – bevar altid ventilationsspalten over isoleringen.',
+        },
+      ],
+      3: [
+        {
+          sti: `${illuRod}/loft_dampbremse.svg`,
+          alt: 'Vejledende illustration af dampbremse med tapede overlæg på loftets varme side',
+          tekst: 'Dampbremse på den varme side med tapede overlæg og tætte overgange til væggene.',
+        },
+      ],
+      4: [
+        {
+          sti: `${illuRod}/loft_beklaedning.svg`,
+          alt: 'Vejledende illustration af loftbeklædning skruet op som synlig indvendig overflade',
+          tekst: 'Loftbeklædning som synlig indvendig flade. I dette hus blev brugt 15 × 95 mm granrustik-brædder med endenot.',
+        },
+      ],
+      5: [
+        {
+          sti: `${illuRod}/loft_gennemfoering.svg`,
+          alt: 'Vejledende illustration af en rør- eller kabelgennemføring tætnet med tape og manchet mod dampbremsen',
+          tekst: 'Én tætnet gennemføring: brug manchet eller tape hele vejen rundt om rør eller kabel, så dampbremsen forbliver lufttæt.',
+        },
+      ],
+    },
+  },
+  'vaegge-og-isolering': {
+    overskrift: '📐 Vejledende illustrationer',
+    noter: 'Illustrationerne viser samme vægsnit med det aktive lag fremhævet ved hver handling (skrevet metode). Den indvendige træfiberplade hører til den skrevne metode og står ikke på dette hus’ indkøbsliste.',
+    hoved: {
+      sti: `${illuRod}/vaeg_opbygning.svg`,
+      alt: 'Vejledende vægsnit udefra og ind: vindspærre, 145 mm træfiberisolering mellem regler, tapet dampbremse og indvendig træfiberplade',
+      tekst: 'Overblik (skrevet metode): vindspærre udenpå, 145 mm træfiberisolering mellem regler pr. 60 cm, tapet dampbremse og indvendig plade. I dette hus er der ikke særskilte indvendige plader på indkøbslisten.',
+    },
+    handlinger: {
+      1: [
+        {
+          sti: `${illuRod}/vaeg_vindspaerre.svg`,
+          alt: 'Vejledende vægsnit med vindspærre eller vindtæt plade på ydersiden fremhævet',
+          tekst: 'Vindspærre på ydersiden beskytter isoleringen mod træk. I dette hus blev brugt vindtætte Steico Universal-plader i 600 mm modul.',
+        },
+      ],
+      2: [
+        {
+          sti: `${illuRod}/vaeg_isolering.svg`,
+          alt: 'Vejledende vægsnit med 145 mm træfiberisolering mellem vægreglerne fremhævet',
+          tekst: '145 mm træfiberisolering skåret let i overmål, så den slutter tæt mellem reglerne pr. 60 cm uden luftlommer.',
+        },
+      ],
+      3: [
+        {
+          sti: `${illuRod}/vaeg_dampbremse.svg`,
+          alt: 'Vejledende vægsnit med indvendig dampbremse og tapede samlinger fremhævet',
+          tekst: 'Dampbremse på indersiden (varm side) med omhyggelig tape i samlinger, hjørner og gennemføringer.',
+        },
+      ],
+      4: [
+        {
+          sti: `${illuRod}/vaeg_indvendig_plade.svg`,
+          alt: 'Vejledende vægsnit med indvendig træfiberplade fremhævet som del af den skrevne metode',
+          tekst: 'Skrevet metode: indvendige træfiberplader som underlag til lerpuds. I dette hus står der ingen separate indvendige plader på fakturaen.',
+        },
+      ],
+      5: [
+        {
+          sti: `${illuRod}/vaeg_lufttaethed.svg`,
+          alt: 'Vejledende illustration af lufttæthedstjek ved hjørner, overlæg, vinduer og gennemføringer før plader monteres',
+          tekst: 'Gå alle tapede overlæg, hjørner, vinduesovergange og gennemføringer igennem, før pladerne lukker væggen.',
+        },
+      ],
+    },
+  },
+  'vinduer-og-doere': {
+    overskrift: '📐 Vejledende illustrationer',
+    noter: 'Illustrationerne viser monterings- og tætningsprincippet ved vinduer og døre – uden faste åbningsmål, så du kan tilpasse efter dine egne elementer.',
+    hoved: {
+      sti: `${illuRod}/vindue_princip.svg`,
+      alt: 'Vejledende principskitse af vinduesmontering med kile, monteringsskrue, komprimeringsbånd og tape til både vindspærre og dampbremse',
+      tekst: 'Princip for tæt montering: komprimeringsbånd og tape mod vindspærre ude, kile + skrue i midten, og tape mod dampbremse inde.',
+    },
+    handlinger: {
+      1: [
+        {
+          sti: `${illuRod}/vindue_aabning.svg`,
+          alt: 'Vejledende illustration af vinduesåbning i vægrammen med plads til kiler og fuge hele vejen rundt',
+          tekst: 'Byg åbningen efter dit vindues eller din dørs karmmål med luft hele vejen rundt til kiler og fuge.',
+        },
+      ],
+      2: [
+        {
+          sti: `${illuRod}/vindue_kiler_lod.svg`,
+          alt: 'Vejledende illustration af karm opklodset på kiler og kontrolleret med vaterpas i lod, vater og plan',
+          tekst: 'Kil karmen op under bunden og ved siderne, og tjek med vaterpas, at den står i lod, vater og plan.',
+        },
+      ],
+      3: [
+        {
+          sti: `${illuRod}/vindue_skrue_kile.svg`,
+          alt: 'Vejledende illustration af monteringsskrue skruet gennem karm og kilepar ind i vægreglen',
+          tekst: 'Skru karmen fast gennem kilerne ind i vægreglen, så karmen ikke trækkes skæv ved tilspænding.',
+        },
+      ],
+      4: [
+        {
+          sti: `${illuRod}/vindue_taetning.svg`,
+          alt: 'Vejledende illustration af tætning med komprimeringsbånd udvendigt og tape mod både vindspærre og dampbremse',
+          tekst: 'Tætn udvendigt med komprimeringsbånd og tape til vindspærren, og indvendigt med tape til dampbremsen.',
+        },
+      ],
+      5: [
+        {
+          sti: `${illuRod}/vindue_inddaekning.svg`,
+          alt: 'Vejledende illustration af udvendig inddækning og indvendig liste omkring karmen',
+          tekst: 'Afslut med inddækning udvendigt mod regn og sol samt lister/gerigter indvendigt.',
+        },
+      ],
+    },
+  },
+  tag: {
+    overskrift: '📐 Vejledende illustrationer',
+    noter: 'Huset har ét samlet, ensidigt tagfald på 5,12° fra høj forkant til lav bagkant. Illustrationerne viser den ventilerede tagopbygning.',
+    hoved: {
+      sti: `${illuRod}/tag_opbygning.svg`,
+      alt: 'Vejledende snit af ensidigt tag (5,12°) med spær, undertag, 25 × 50 mm afstandslister, 38 × 73 mm taglægter og tagdækning',
+      tekst: 'Overblik (ensidigt fald 5,12°): undertag, afstandslister (luftspalte), taglægter og tagdækning fra høj forkant til lav bagkant. I dette hus: trapezplader på 38 × 73 mm taglægter.',
+    },
+    handlinger: {
+      1: [
+        {
+          sti: `${illuRod}/tag_undertag.svg`,
+          alt: 'Vejledende illustration af diffusionsåbent undertag lagt med overlæg i faldets retning',
+          tekst: 'Læg undertaget med overlæg, så den øverste bane altid ligger over den nederste og leder vandet ned mod bagkanten.',
+        },
+      ],
+      2: [
+        {
+          sti: `${illuRod}/tag_afstandsliste.svg`,
+          alt: 'Vejledende illustration af 25 × 50 mm afstandslister langs spærene der danner ventileret luftspalte',
+          tekst: 'Monter 25 × 50 mm afstandslister langs spærene over undertaget for at sikre fri ventilation fra lav bagkant til høj forkant.',
+        },
+      ],
+      3: [
+        {
+          sti: `${illuRod}/tag_laegter.svg`,
+          alt: 'Vejledende illustration af 38 × 73 mm taglægter skruet på tværs over afstandslisterne',
+          tekst: 'Skru 38 × 73 mm taglægter på tværs oven på afstandslisterne med den afstand, tagdækningen kræver.',
+        },
+      ],
+      4: [
+        {
+          sti: `${illuRod}/tag_daekning.svg`,
+          alt: 'Vejledende illustration af tagdækning lagt fra lav bagkant op mod høj forkant så overlæg leder vand udad',
+          tekst: 'Start ved den lave bagkant og arbejd op mod den høje forkant, så alle overlæg leder vandet sikkert væk.',
+        },
+      ],
+      5: [
+        {
+          sti: `${illuRod}/tag_kanter.svg`,
+          alt: 'Vejledende illustration af inddækning ved høj forkant og drypkant ved lav bagkant på det ensidige tag',
+          tekst: 'Afslut den høje forkant med kantprofil/vindskede og den lave bagkant med drypkant på det ensidige tagfald.',
+        },
+      ],
+    },
+  },
+  yderbeklaedning: {
+    overskrift: '📐 Vejledende illustrationer',
+    noter: 'Illustrationerne viser princippet for en ventileret træregnskærm med 25 × 50 mm afstandslister, brædder monteret nedefra og op samt åben ventilation i bund og top.',
+    hoved: {
+      sti: `${illuRod}/facade_opbygning.svg`,
+      alt: 'Vejledende snit af ventileret yderbeklædning med vindspærre, 25 × 50 mm afstandslister, luftspalte og facadebrædder',
+      tekst: 'Overblik: hel vindspærre, lodrette 25 × 50 mm afstandslister, fri luftspalte åben i bund og top samt facadebrædder yderst.',
+    },
+    handlinger: {
+      1: [
+        {
+          sti: `${illuRod}/facade_vindspaerre.svg`,
+          alt: 'Vejledende illustration af kontrol og tapning af vindspærre bag facaden',
+          tekst: 'Kontrollér at vindspærren er hel og tapet i alle samlinger, før afstandslister og brædder lukker den inde.',
+        },
+      ],
+      2: [
+        {
+          sti: `${illuRod}/facade_afstandslister.svg`,
+          alt: 'Vejledende illustration af lodrette 25 × 50 mm afstandslister monteret over vindspærren',
+          tekst: 'Monter lodrette 25 × 50 mm afstandslister ud for vægreglerne, så der opstår en gennemgående luftspalte bag brædderne.',
+        },
+      ],
+      3: [
+        {
+          sti: `${illuRod}/facade_braedder.svg`,
+          alt: 'Vejledende illustration af facadebrædder sat op nedefra og op med jævn afstand og vaterkontrol',
+          tekst: 'Sæt facadebrædderne op nedefra og op med rustfrie skruer eller søm, jævn afstandsklods og løbende kontrol med vaterpas.',
+        },
+      ],
+      4: [
+        {
+          sti: `${illuRod}/facade_ventilation.svg`,
+          alt: 'Vejledende illustration af åben luftindtagning for neden og udluftning for oven bag facadebrædderne',
+          tekst: 'Hold luftspalten åben både for neden og for oven (gerne med insektnet), så fugt kan cirkulere væk.',
+        },
+      ],
+      5: [
+        {
+          sti: `${illuRod}/facade_hjoerne.svg`,
+          alt: 'Vejledende illustration set oppefra af hjørnelister i to brædder der dækker endetræ i udvendigt hjørne',
+          tekst: 'Afslut udvendige hjørner og kanter med hjørnelister, der dækker endetræet uden at blokere ventilationen.',
+        },
+      ],
+    },
+  },
+  'lerpuds-af-vaegge': {
+    overskrift: '📐 Vejledende illustrationer',
+    noter: 'Illustrationerne viser lagopbygningen ved lerpuds – afdækning, armeringsvæv ved samlinger, grundpuds og finpuds – uden at opfinde faste lagtykkelser.',
+    hoved: {
+      sti: `${illuRod}/puds_opbygning.svg`,
+      alt: 'Vejledende snit af lerpuds over pladesamling: indvendige plader, armeringsvæv, grundpuds og finpuds',
+      tekst: 'Overblik: armeringsvæv indlejret over pladesamlinger, et bærende lag grundpuds og et glattet eller filtset lag finpuds.',
+    },
+    handlinger: {
+      1: [
+        {
+          sti: `${illuRod}/puds_forberedelse.svg`,
+          alt: 'Vejledende illustration af afdækning af gulv og vindueskarme samt klargøring af rene, faste plader',
+          tekst: 'Dæk gulv, vindueskarme og døre godt af, og sørg for at underlaget er rent og fastskruet, før du blander ler.',
+        },
+      ],
+      2: [
+        {
+          sti: `${illuRod}/puds_armeringsvaev.svg`,
+          alt: 'Vejledende illustration af armeringsvæv lagt hen over pladesamlinger og hjørner',
+          tekst: 'Læg armeringsvæv ind med godt overlap hen over pladesamlinger og hjørner, så lerpudsen ikke revner under tørring.',
+        },
+      ],
+      3: [
+        {
+          sti: `${illuRod}/puds_grundpuds.svg`,
+          alt: 'Vejledende illustration af grundpuds påført i et jævnt lag over plader og armeringsvæv',
+          tekst: 'Påfør grundpuds i et jævnt lag over plader og armeringsvæv, og lad det trække fast inden finpudsen.',
+        },
+      ],
+      4: [
+        {
+          sti: `${illuRod}/puds_finpuds.svg`,
+          alt: 'Vejledende illustration af finpuds lagt oven på grundpuds og glattet eller filtset',
+          tekst: 'Læg finpuds oven på grundpudsen, og glat med stålbræt eller filts med svamp til den ønskede overflade.',
+        },
+      ],
+    },
   },
 };
 const tegninger = tegningForTrin[entry.id];
@@ -342,7 +675,7 @@ if (erYderbeklaedning) {
     {
       tegninger && (
         <section class="mt-8" aria-labelledby="tegninger-overskrift">
-          <h2 id="tegninger-overskrift" class="mb-2 scroll-mt-20 text-2xl font-bold text-ler-900">📐 Konstruktionstegninger</h2>
+          <h2 id="tegninger-overskrift" class="mb-2 scroll-mt-20 text-2xl font-bold text-ler-900">{tegninger.overskrift}</h2>
           <p class="mb-4 text-ler-700">
             {tegninger.noter}
             {harTegninger && ' Mål og snit er vejledende; kontrollér dem mod dit byg før savning.'}

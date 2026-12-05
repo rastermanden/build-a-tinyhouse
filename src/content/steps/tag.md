@@ -19,7 +19,8 @@ materialer:
     note: Skaber ventileret luftspalte under tagdækningen
   - navn: Tagdækning
     note: Fx stålplader, tagpap eller anden let løsning
-  - navn: Rygning og inddækninger
+  - navn: Tagkant- og inddækningslister
+    note: Til høj forkant, lav bagkant (drypkant) og gennemføringer på det ensidige tag
   - navn: Skruer/søm til tag
     note: Med tætningsskive, hvor det er relevant
 ---
@@ -36,7 +37,8 @@ afstandslister, og så selve tagdækningen øverst. Så kan eventuel fugt slippe
 2. **Monter afstandslister** langs spærene for at skabe en ventileret luftspalte.
 3. **Skru taglægter** på tværs med korrekt afstand til den valgte tagdækning.
 4. **Læg tagdækningen** nedefra og op, så overlæg altid leder vandet udad.
-5. **Afslut med rygning og inddækninger**, så alle kanter og gennemføringer er tætte.
+5. **Afslut høj forkant, lav bagkant og inddækninger**, så alle kanter og gennemføringer
+   er tætte på det ensidige tagfald.
 
 ## Gode råd
 
